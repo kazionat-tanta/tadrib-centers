@@ -309,6 +309,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { buildSam
 /* ============ ثوابت ============ */
 var PW_HASH = '904b5e20'; // pwHash('1900')
 var LS = 'tadrib.centers.v1';
+var SAMPLE_VERSION = 2;
 var CENTERS = [
   { code: 'TANTA',  name: 'معهد طنطا' },
   { code: 'GANOB',  name: 'مركز تدريب الجنوبية' },
@@ -412,7 +413,7 @@ function grand() {
 /* ============ الحفظ والتحميل ============ */
 function save() {
   try {
-    localStorage.setItem(LS, JSON.stringify({ centers: state.centers, demo: state.demo }));
+    localStorage.setItem(LS, JSON.stringify({ centers: state.centers, demo: state.demo, sv: SAMPLE_VERSION }));
   } catch (e) { /* التخزين ممتلئ أو ممنوع */ }
 }
 function load() {
@@ -421,7 +422,10 @@ function load() {
   if (raw) {
     try {
       var o = JSON.parse(raw);
-      if (o && o.centers) { state.centers = o.centers; state.demo = !!o.demo; return true; }
+      if (o && o.centers) {
+        if (o.demo && o.sv !== SAMPLE_VERSION) return false; // بيانات تجريبية قديمة → تُستبدل بالجديدة
+        state.centers = o.centers; state.demo = !!o.demo; return true;
+      }
     } catch (e) { }
   }
   return false;
