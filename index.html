@@ -480,6 +480,11 @@ function workforceGrand() {
   g.rate = pctNum(g.present, g.total);
   return g;
 }
+function wcell(v, label) {
+  return '<div style="flex:1 1 120px;background:#f4f6f5;border:1px solid #e3e8e5;border-radius:10px;padding:8px 12px;text-align:center">' +
+    '<b style="display:block;font-size:19px;color:#14503c">' + v + '</b>' +
+    '<span style="font-size:12px;color:#5d6b64">' + label + '</span></div>';
+}
 function allStats() {
   var out = [];
   for (var i = 0; i < CENTERS.length; i++) {
@@ -572,7 +577,7 @@ function renderOverview() {
     kpi(n(g.done), 'دورات منفذة', g.live ? (n(g.live) + ' جارية') : 'داخل الخطة') +
     kpi(n(g.trainees), 'إجمالي المتدربين', 'في كل الدورات') +
     kpi(pct(g.present, g.present + g.absent), 'حضور المتدربين', n(g.present) + ' حضور / ' + n(g.absent) + ' غياب') +
-    kpi(pct(g.staffPresent, g.staffPresent + g.staffAbsent), 'حضور الموظفين', n(g.staffCount) + ' موظف') +
+    (function () { var w = workforceGrand(); return kpi(w.total ? pct(w.present, w.total) : '—', 'حضور قوة العمل', w.total ? (n(w.present) + ' من ' + n(w.total) + ' · ' + n(w.centers) + ' مركز') : 'مفيش تسجيل'); })() +
     kpi(n(g.centersLinked) + ' / 7', 'مراكز مربوطة', 'بملفات ملخصة') +
     '</div>';
 
@@ -594,7 +599,7 @@ function renderOverview() {
       '<div class="mini">' +
       '<div><b>' + n(s.trainees) + '</b><span>متدرب</span></div>' +
       '<div><b>' + pct(s.present, s.present + s.absent) + '</b><span>حضور المتدربين</span></div>' +
-      '<div><b>' + pct(s.staffPresent, s.staffPresent + s.staffAbsent) + '</b><span>حضور الموظفين</span></div>' +
+      '<div><b>' + (function () { var w = workforceStats(r.data); return w.has ? pct(w.latest.present, w.latest.total) : '—'; })() + '</b><span>حضور قوة العمل</span></div>' +
       '</div>' +
       '<div class="rowline" style="margin-top:8px"><span>' + n(s.courses) + ' دورة · ' + n(s.days) + ' يوم تدريب</span><span>' + (state.demo ? 'بيانات تجريبية' : '<span class="badge ' + si.cls + '">' + si.label + '</span> ' + fmtDate(s.updated)) + '</span></div>' +
       '</div>';
@@ -689,7 +694,7 @@ function renderCenter(code) {
     kpi(pct(s.present, s.present + s.absent), 'حضور المتدربين', n(s.present) + ' / ' + n(s.present + s.absent)) +
     kpi(pct(s.passed, s.passed + s.failed), 'نسبة النجاح', n(s.passed) + ' ناجح') +
     kpi(n(s.days), 'أيام التدريب', 'لكل الدورات') +
-    kpi(pct(s.staffPresent, s.staffPresent + s.staffAbsent), 'حضور الموظفين', n(s.staffCount) + ' موظف') +
+    (function () { var w = workforceStats(c); return kpi(w.has ? pct(w.latest.present, w.latest.total) : '—', 'حضور قوة العمل', w.has ? ('آخر تسجيل ' + fmtDate(w.latest.date)) : 'مفيش تسجيل'); })() +
     '</div></div>';
   h += workforceHtml(c);
 
@@ -717,17 +722,31 @@ function renderCenter(code) {
   });
   h += '</tbody></table></div></div>';
 
-  h += '<div class="card"><h2>حضور وانصراف موظفي المركز <span class="sub">' + n(s.staffCount) + ' موظف — ' + n(s.staffHours) + ' ساعة عمل</span></h2>';
-  if (!(c.staff || []).length) {
-    h += '<p class="muted">لا توجد بيانات حضور موظفين في ملف هذا المركز.</p>';
+  var wf = workforceStats(c);
+  h += '<div class="card"><h2>حالة قوة العمل — آخر تسجيل' + (wf.has ? ' <span class="sub">' + fmtDate(wf.latest.date) + '</span>' : '') + '</h2>';
+  if (!wf.has) {
+    h += '<p class="muted">لا توجد بيانات قوة عمل مسجلة لهذا المركز. البرنامج يرسلها في القسم <code>workforce</code> مع كل تصدير.</p>';
   } else {
-    h += '<div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>كود الساب</th><th>الوظيفة</th><th>القطاع</th><th class="num">أيام حضور</th><th class="num">غياب</th><th class="num">تأخير</th><th class="num">انصراف مبكر</th><th class="num">متوسط الحضور</th><th class="num">متوسط الانصراف</th><th class="num">ساعات</th></tr></thead><tbody>';
+    h += '<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:baseline;background:#f4f6f5;border:1px solid #e3e8e5;border-radius:10px;padding:10px 14px">' +
+      '<span>حاضر <b style="font-size:17px;color:#14503c">' + n(wf.latest.present) + '</b></span>' +
+      '<span>إجازة <b style="font-size:17px;color:#14503c">' + n(wf.latest.leave) + '</b></span>' +
+      '<span>مأمورية <b style="font-size:17px;color:#14503c">' + n(wf.latest.mission) + '</b></span>' +
+      '<span>الإجمالي <b style="font-size:17px;color:#14503c">' + n(wf.latest.total) + '</b></span>' +
+      '<span>نسبة الحضور <b style="font-size:17px;color:#14503c">' + pct(wf.latest.present, wf.latest.total) + '</b></span>' +
+      '</div>' +
+      '<div class="muted" style="margin-top:8px">الحالة على مستوى المركز من آخر تسجيل لقوة العمل (' + fmtDate(wf.latest.date) + '). البرنامج مابيسجّلش حضور وانصراف فردي لكل موظف، فمفيش أعمدة ساعات أو متوسط حضور.</div>';
+  }
+  h += '</div>';
+
+  h += '<div class="card"><h2>موظفو المركز <span class="sub">' + n(s.staffCount) + ' موظف</span></h2>';
+  if (!(c.staff || []).length) {
+    h += '<p class="muted">لا توجد قائمة موظفين في ملف هذا المركز.</p>';
+  } else {
+    h += '<div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th class="num">كود الساب</th><th>الوظيفة</th><th>القطاع</th></tr></thead><tbody>';
     (c.staff || []).forEach(function (p) {
-      h += '<tr><td>' + esc(p.name) + '</td><td class="num">' + esc(p.sap || '—') + '</td><td>' + esc(p.job || '—') + '</td><td>' + esc(p.sector || '—') + '</td>' +
-        '<td class="num">' + n(p.present_days) + '</td><td class="num">' + n(p.absent_days) + '</td><td class="num">' + n(p.late_days) + '</td><td class="num">' + n(p.early_leave_days) + '</td>' +
-        '<td class="num">' + esc(p.avg_in || '—') + '</td><td class="num">' + esc(p.avg_out || '—') + '</td><td class="num">' + n(p.total_hours) + '</td></tr>';
+      h += '<tr><td>' + esc(p.name) + '</td><td class="num">' + esc(p.sap || '—') + '</td><td>' + esc(p.job || '—') + '</td><td>' + esc(p.sector || '—') + '</td></tr>';
     });
-    h += '</tbody><tfoot><tr><td colspan="4">الإجمالي</td><td class="num">' + n(s.staffPresent) + '</td><td class="num">' + n(s.staffAbsent) + '</td><td class="num">' + n(s.late) + '</td><td class="num">' + n(s.early) + '</td><td colspan="2">' + pct(s.staffPresent, s.staffPresent + s.staffAbsent) + ' حضور</td><td class="num">' + n(s.staffHours) + '</td></tr></tfoot></table></div>';
+    h += '</tbody></table></div>';
   }
   h += '</div>';
   document.getElementById('view').innerHTML = h;
@@ -870,7 +889,7 @@ function renderTotals() {
   var g = grand();
   var h = '<div class="print-title">إجماليات مراكز التدريب' + (state.demo ? ' (بيانات تجريبية)' : '') + '</div>';
   h += '<div class="card"><h2>مقارنة المراكز</h2><div class="tbl-wrap"><table><thead><tr>' +
-    '<th class="nowrap">المركز</th><th class="num">مخطط</th><th class="num">منفذ</th><th class="num">إنجاز الخطة</th><th class="num">دورات</th><th class="num">متدربون</th><th class="num">أيام تدريب</th><th class="num">حضور المتدربين</th><th class="num">نجاح</th><th class="num">موظفون</th><th class="num">حضور الموظفين</th><th>آخر تحديث</th>' +
+    '<th class="nowrap">المركز</th><th class="num">مخطط</th><th class="num">منفذ</th><th class="num">إنجاز الخطة</th><th class="num">دورات</th><th class="num">متدربون</th><th class="num">أيام تدريب</th><th class="num">حضور المتدربين</th><th class="num">نجاح</th><th class="num">موظفون</th><th class="num">حضور قوة العمل</th><th>آخر تحديث</th>' +
     '</tr></thead><tbody>';
   rows.forEach(function (r) {
     if (!r.s) {
@@ -882,13 +901,13 @@ function renderTotals() {
       '<td class="num">' + n(s.planned) + '</td><td class="num">' + n(s.done) + '</td><td class="num">' + pct(s.done, s.planned) + '</td>' +
       '<td class="num">' + n(s.courses) + '</td><td class="num">' + n(s.trainees) + '</td><td class="num">' + n(s.days) + '</td>' +
       '<td class="num">' + pct(s.present, s.present + s.absent) + '</td><td class="num">' + pct(s.passed, s.passed + s.failed) + '</td>' +
-      '<td class="num">' + n(s.staffCount) + '</td><td class="num">' + pct(s.staffPresent, s.staffPresent + s.staffAbsent) + '</td>' +
+      '<td class="num">' + n(s.staffCount) + '</td><td class="num">' + (function () { var w = workforceStats(r.data); return w.has ? pct(w.latest.present, w.latest.total) : '—'; })() + '</td>' +
       '<td class="nowrap">' + fmtDate(s.updated) + ' <span class="badge ' + staleInfo(r.data).cls + '">' + staleInfo(r.data).label + '</span></td></tr>';
   });
   h += '</tbody><tfoot><tr><td>الإجمالي</td><td class="num">' + n(g.planned) + '</td><td class="num">' + n(g.done) + '</td><td class="num">' + pct(g.done, g.planned) + '</td>' +
     '<td class="num">' + n(g.courses) + '</td><td class="num">' + n(g.trainees) + '</td><td class="num">' + n(g.days) + '</td>' +
     '<td class="num">' + pct(g.present, g.present + g.absent) + '</td><td class="num">' + pct(g.passed, g.passed + g.failed) + '</td>' +
-    '<td class="num">' + n(g.staffCount) + '</td><td class="num">' + pct(g.staffPresent, g.staffPresent + g.staffAbsent) + '</td><td></td></tr></tfoot></table></div></div>';
+    '<td class="num">' + n(g.staffCount) + '</td><td class="num">' + (function () { var w = workforceGrand(); return w.total ? pct(w.present, w.total) : '—'; })() + '</td><td></td></tr></tfoot></table></div></div>';
 
   h += '<div class="card"><h2>التوزيع حسب نوع الدورة</h2><div class="tbl-wrap"><table><thead><tr><th>نوع الدورة</th><th class="num">عدد الدورات</th><th class="num">المتدربون</th><th class="num">أيام التدريب</th><th class="num">حضور</th><th class="num">نجاح</th></tr></thead><tbody>';
   var byType = {};
@@ -967,8 +986,8 @@ function renderHowto() {
     row('plan.planned_courses', 'نعم', 'عدد الدورات المخططة للمركز في السنة — عليه تُحسب نسبة الإنجاز') +
     row('plan.year', 'لا', 'سنة الخطة') +
     row('courses[]', 'نعم', 'مصفوفة الدورات، الحقول تحت') +
-    row('staff[]', 'لا', 'حضور وانصراف موظفي المركز') +
-    row('workforce[]', 'لا', 'قوة العمل لكل يوم: <code>date, present, leave, mission, total</code>') +
+    row('staff[]', 'لا', 'قائمة موظفي المركز: <code>sap, name, job, sector</code> — تُعرض كقائمة أسماء بس') +
+    row('workforce[]', 'مهم', 'قوة العمل لكل يوم: <code>date, present, leave, mission, total</code> — عليها كل أرقام الحضور') +
     '</tbody></table></div>' +
     '<h3 style="font-size:14px;margin:14px 0 6px">حقول الدورة</h3>' +
     '<div class="spec"><table><thead><tr><th>الحقل</th><th>إلزامي</th><th>المعنى</th></tr></thead><tbody>' +
@@ -988,13 +1007,13 @@ function renderHowto() {
     row('roster[]', 'لا', 'كشف المتدربين: sap, name, job, sector, id_last5') +
     row('id_last5', 'لا', 'آخر ٥ أرقام من الرقم القومي فقط — ممنوع الرقم الكامل') +
     '</tbody></table></div>' +
-    '<h3 style="font-size:14px;margin:14px 0 6px">حقول الموظف (staff)</h3>' +
+    '<h3 style="font-size:14px;margin:14px 0 6px">حقول الموظف (staff) — اللوحة بتستخدم الاسم/الساب/الوظيفة/القطاع بس</h3>' +
     '<div class="spec"><table><thead><tr><th>الحقل</th><th>المعنى</th></tr></thead><tbody>' +
     row2('sap, name, job, sector', 'كود الساب والاسم والوظيفة والقطاع') +
-    row2('present_days / absent_days', 'أيام الحضور والغياب') +
-    row2('late_days / early_leave_days', 'مرات التأخير والانصراف المبكر') +
-    row2('avg_in / avg_out', 'متوسط وقت الحضور والانصراف <code>HH:MM</code>') +
-    row2('total_hours', 'إجمالي ساعات العمل') +
+    row2('present_days / absent_days', 'مش مستخدمة في اللوحة (البرنامج مابيسجّلهاش فرديًا)') +
+    row2('late_days / early_leave_days', 'مش مستخدمة في اللوحة') +
+    row2('avg_in / avg_out', 'مش مستخدمة في اللوحة') +
+    row2('total_hours', 'مش مستخدمة في اللوحة') +
     '</tbody></table></div>' +
     '<h3 style="font-size:14px;margin:14px 0 6px">مثال كامل</h3>' +
     '<pre>' + esc(EXAMPLE_JSON) + '</pre>' +
