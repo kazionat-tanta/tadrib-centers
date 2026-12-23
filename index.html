@@ -550,14 +550,14 @@ function renderBanner() {
     if (stale.length) bits.push('<b>' + stale.length + ' مركز متأخر:</b> ' + stale.map(function (r) { var si = staleInfo(r.data); return esc(r.meta.name) + ' (' + (si.days === null ? 'بدون تاريخ' : si.days + ' يوم') + ')'; }).join('، '));
     if (bits.length) html += '<div class="banner no-print"><span>' + bits.join(' · ') + '</span>' +
       (API_BASE && readKey() ? '<span style="display:flex;gap:6px"><button class="btn sm" onclick="refreshServer(true)">تحديث الآن</button><button class="btn sm" onclick="changeReadKey()">تغيير المفتاح</button></span>' : '') + '</div>';
-    if (API_BASE && !readKey()) {
-      html += '<div class="banner no-print"><span><b>مفتاح القراءة مطلوب</b> لعرض بيانات المراكز الحقيقية من السيرفر. من غير المفتاح بتعرض الملفات المحفوظة على الجهاز.</span>' +
-        '<span style="display:flex;gap:6px"><input id="readKeyInput" class="keyinput" placeholder="مفتاح القراءة" dir="ltr" autocomplete="off">' +
-        '<button class="btn sm primary" onclick="saveReadKey()">حفظ وعرض</button></span></div>';
-    } else if (state.serverError && API_BASE) {
-      html += '<div class="banner bad no-print"><span>' + esc(state.serverError) + ' — بتعرض آخر بيانات محفوظة.</span>' +
-        '<button class="btn sm" onclick="changeReadKey()">تغيير المفتاح</button></div>';
-    }
+  }
+  if (API_BASE && !readKey()) {
+    html += '<div class="banner no-print"><span><b>مفتاح القراءة مطلوب</b> لعرض بيانات المراكز الحقيقية من السيرفر. من غير المفتاح بتعرض الملفات المحفوظة على الجهاز أو البيانات التجريبية.</span>' +
+      '<span style="display:flex;gap:6px"><input id="readKeyInput" class="keyinput" placeholder="مفتاح القراءة" dir="ltr" autocomplete="off">' +
+      '<button class="btn sm primary" onclick="saveReadKey()">حفظ وعرض</button></span></div>';
+  } else if (state.serverError && API_BASE && !state.demo) {
+    html += '<div class="banner bad no-print"><span>' + esc(state.serverError) + ' — بتعرض آخر بيانات محفوظة.</span>' +
+      '<button class="btn sm" onclick="changeReadKey()">تغيير المفتاح</button></div>';
   }
   el.innerHTML = html;
 }
