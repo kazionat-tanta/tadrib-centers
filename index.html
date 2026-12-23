@@ -158,7 +158,7 @@ ol.steps li{margin-bottom:6px}
 /* مولّد البيانات التجريبية — سبع مراكز تدريب */
 function buildSamples() {
   var CENTERS = [
-    { code: 'TANTA',  name: 'معهد طنطا',                 planned: 24, plannedTrainees: 640, courses: 7, staff: 5, real: true },
+    { code: 'TANTA',  name: 'معهد طنطا',                 planned: 24, plannedTrainees: 640, courses: 7, staff: 10, real: true },
     { code: 'GANOB',  name: 'مركز تدريب الجنوبية',        planned: 18, plannedTrainees: 420, courses: 5, staff: 4 },
     { code: 'WOSTA',  name: 'مركز تدريب المنطقة الوسطى',  planned: 20, plannedTrainees: 500, courses: 5, staff: 4 },
     { code: 'ALEX',   name: 'مركز تدريب الإسكندرية',      planned: 16, plannedTrainees: 380, courses: 4, staff: 3 },
@@ -175,13 +175,20 @@ function buildSamples() {
   var TYPES = ['أعمال المزلقان','الحركة والبلوك','هندسة السكة','إدارية'];
   var LECTURERS = ['أحمد الجندي','مهندس سامي عبد الحميد','د. نهى فؤاد','مهندس طارق الشامي','أ. سماح علي','مهندس رضا السعيد'];
 
+  /* موظفو معهد طنطا — من كشف الإكسل اللي أحمد بعته (23/12/2026).
+     أرقام الساب مقروءة من صورة الإكسل، وبعضها غير واضح تمامًا — للمراجعة. */
   var NAMES = {
     'TANTA': [
-      { sap: '900001', name: 'أحمد سلامة',   job: 'أخصائي شئون إدارية', sector: 'الشئون الإدارية' },
-      { sap: '900002', name: 'محمود نبيه',   job: 'فني إشارات',         sector: 'الإشارات' },
-      { sap: '900003', name: 'رامي السيد',   job: 'ملاحظ بلوك',         sector: 'الحركة والبلوك' },
-      { sap: '900004', name: 'أحمد الجندي',  job: 'مهندس سكة (ومحاضر)', sector: 'هندسة السكة' },
-      { sap: '900005', name: 'محمد كمال',    job: 'فني مزلقان',         sector: 'هندسة السكة' }
+      { sap: '218081', name: 'رامي السيد عبدالجواد السيد أبو زيد', job: 'مدير إدارة التدريب الإداري', sector: 'التدريب الإداري' },
+      { sap: '213500', name: 'محمود نبيه محمود صلاح', job: 'مدير إدارة التدريب التشغيلي', sector: 'التدريب التشغيلي' },
+      { sap: '450055', name: 'محمد عماد أحمد عبدالرحمن الحبشي', job: 'رئيس قسم الاتصال للتدريب الإداري', sector: 'التدريب الإداري' },
+      { sap: '44052', name: 'أحمد فؤاد محمد كامل', job: 'أخصائي شئون إدارية', sector: 'الشئون الإدارية' },
+      { sap: '84536', name: 'علي موسى السيد شحاتة النجار', job: 'أخصائي شئون إدارية', sector: 'الشئون الإدارية' },
+      { sap: '34988', name: 'حاتم سعيد فرج موسى', job: 'أخصائي شئون إدارية', sector: 'الشئون الإدارية' },
+      { sap: '88501', name: 'أحمد عبدالقادر عبدالمعطي سلامة', job: 'أخصائي شئون إدارية', sector: 'الشئون الإدارية' },
+      { sap: '39196', name: 'محمد كمال النيومي عبدالفتاح عطية', job: 'حرفي شئون عامة', sector: 'الشئون العامة' },
+      { sap: '90262', name: 'ياسر وضاح زكي محمد سعيد', job: 'فني بلواد', sector: 'الصيانة' },
+      { sap: '91671', name: 'هشام خالد هاشم عجلان', job: 'فني إنتاج', sector: 'التشغيل' }
     ]
   };
 
@@ -228,11 +235,6 @@ function buildSamples() {
         var fi = (ci * 7 + k * 5 + t * 3) % FIRST.length;
         var li = (ci * 5 + k * 3 + t * 7) % LAST.length;
         var nm = FIRST[fi] + ' ' + LAST[li];
-        if (NAMES[c.code] && t < NAMES[c.code].length) {
-          var real = NAMES[c.code][t];
-          roster.push({ sap: real.sap, name: real.name, job: real.job, sector: real.sector, id_last5: pad(t + 1, 5) });
-          continue;
-        }
         roster.push({
           sap: String(100000 + ci * 1000 + k * 50 + t),
           name: nm,
@@ -305,7 +307,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { buildSam
 
 
 /* ============ ثوابت ============ */
-var PW_HASH = 'a306af29a65cd9b35212cece298a551283439a2570ab5bf57d5fe6c469fe8b86';
+var PW_HASH = '904b5e20'; // pwHash('1900')
 var LS = 'tadrib.centers.v1';
 var CENTERS = [
   { code: 'TANTA',  name: 'معهد طنطا' },
@@ -441,7 +443,7 @@ function renderBanner() {
   var missing = rows.filter(function (r) { return !r.data; });
   var html = '';
   if (state.demo) {
-    html += '<div class="banner no-print"><span><b>بيانات تجريبية:</b> الأرقام والأسماء هنا للتجربة فقط، وتُستبدل تلقائيًا عند إضافة ملفات المراكز الحقيقية.</span>' +
+    html += '<div class="banner no-print"><span><b>بيانات تجريبية:</b> الأرقام هنا للتجربة وتُستبدل تلقائيًا عند إضافة ملفات المراكز الحقيقية. كشف موظفي طنطا مأخوذ من صورة إكسل — راجع الأسماء وأرقام الساب قبل الاستخدام الرسمي.</span>' +
       '<button class="btn sm" onclick="clearDemo()">حذف البيانات التجريبية</button></div>';
   } else if (missing.length) {
     html += '<div class="banner no-print"><span><b>' + missing.length + ' مركز بدون ملف:</b> ' +
@@ -841,18 +843,47 @@ function clearDemo() {
 }
 
 /* ============ كلمة السر ============ */
-function sha256(s) {
-  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
-    var a = new Uint8Array(b), out = '';
-    for (var i = 0; i < a.length; i++) out += ('0' + a[i].toString(16)).slice(-2);
-    return out;
-  });
+function pwHash(s) {
+  var h = 2166136261 >>> 0;
+  for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; }
+  return ('0000000' + h.toString(16)).slice(-8);
 }
 function unlock() {
   document.getElementById('gate').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   try { sessionStorage.setItem('tadrib.unlocked', '1'); } catch (e) { }
 }
+
+/* ============ واجهة للبرنامج (دمج أوفلاين) ============ */
+window.Tadrib = {
+  version: 1,
+  format: 'tadrib-summary',
+  addCenter: function (o) {
+    var e = validateCenter(o);
+    if (e) return { ok: false, error: e };
+    if (state.demo) { state.demo = false; state.centers = {}; }
+    state.centers[o.center_code] = o;
+    save(); render();
+    return { ok: true, center: o.center_code, courses: (o.courses || []).length };
+  },
+  addAll: function (arr) {
+    var out = [];
+    for (var i = 0; i < (arr || []).length; i++) out.push(window.Tadrib.addCenter(arr[i]));
+    return out;
+  },
+  clear: function () {
+    state.centers = {}; state.demo = false;
+    try { localStorage.removeItem(LS); } catch (e) { }
+    render();
+    return { ok: true };
+  },
+  has: function (code) { return !!state.centers[code]; },
+  summary: function () {
+    var g = grand();
+    return { centers: g.centersLinked, planned: g.planned, done: g.done, courses: g.courses, trainees: g.trainees };
+  },
+  print: function () { window.print(); }
+};
 
 /* ============ بدء التشغيل ============ */
 function init() {
@@ -872,10 +903,8 @@ function init() {
     var pw = document.getElementById('pw').value;
     var err = document.getElementById('gateErr');
     if (!pw) { err.textContent = 'اكتب كلمة السر'; return; }
-    sha256(pw).then(function (h) {
-      if (h === PW_HASH) { err.textContent = ''; unlock(); render(); }
-      else { err.textContent = 'كلمة السر غير صحيحة'; document.getElementById('pw').value = ''; }
-    }).catch(function () { err.textContent = 'المتصفح لا يدعم التحقق — افتح اللينك على https'; });
+    if (pwHash(pw) === PW_HASH) { err.textContent = ''; unlock(); render(); }
+    else { err.textContent = 'كلمة السر غير صحيحة'; document.getElementById('pw').value = ''; }
   });
   var unlocked = false;
   try { unlocked = sessionStorage.getItem('tadrib.unlocked') === '1'; } catch (e) { }
