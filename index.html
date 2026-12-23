@@ -64,6 +64,7 @@ td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .muted{color:var(--muted);font-size:12.5px}
 .small{font-size:12px}
 .nowrap{white-space:nowrap}
+.keyinput{border:1px solid #c9d6cf;border-radius:8px;padding:6px 9px;font:inherit;font-size:12.5px;min-width:200px;direction:ltr;text-align:left}
 .linkbtn{background:none;border:none;color:#0b5b43;text-decoration:underline;cursor:pointer;font:inherit;font-size:12.5px;padding:0;white-space:nowrap}
 .gate{max-width:400px;margin:14vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center}
 .gate h2{margin:0 0 4px;font-size:18px}
@@ -86,6 +87,15 @@ td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .sheet .lbl{background:#f3f7f4;font-weight:600;width:24%}
 .sheet .sign{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;font-size:12.5px;text-align:center}
 .sheet .sign div{border-top:1px solid #14231d;padding-top:6px}
+.cover{border:1px solid #b9c6bf}
+.cover .cover-head{text-align:center;border-bottom:2px solid #14231d;padding-bottom:8px;margin-bottom:12px}
+.cover .cover-head .org{font-weight:700;font-size:15px}
+.cover .cover-head .dept{font-size:12.5px;color:#333}
+.cover .cover-head h2{margin:6px 0 0;font-size:16px}
+.cover-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.cover-cell{background:#f6f9f7;border:1px solid #e2ebe6;border-radius:9px;padding:8px 10px;text-align:center}
+.cover-cell b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.cover-cell span{font-size:11px;color:#5f6f68}
 .spec{font-size:12.5px}
 .spec code{background:#f1f5f2;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-family:Consolas,monospace;direction:ltr;display:inline-block}
 pre{background:#0f1c17;color:#d7e6df;padding:12px;border-radius:10px;overflow:auto;font-size:11.5px;direction:ltr;text-align:left;line-height:1.5}
@@ -99,6 +109,11 @@ ol.steps li{margin-bottom:6px}
   header.top{display:none}
   .card,.tbl-wrap,.ccard{border:none;box-shadow:none;border-radius:0;padding:0;margin-bottom:10px}
   .sheet{border:none;padding:0;max-width:none}
+  .sheet table{font-size:10px}
+  .sheet th,.sheet td{padding:3px 5px}
+  .sheet .sh-head{padding-bottom:4px;margin-bottom:8px}
+  .sheet .sign{margin-top:14px}
+  .sheet h3{margin:8px 0 4px!important}
   table{font-size:10.5px}
   th,td{padding:4px 5px}
   thead{display:table-header-group}
@@ -278,6 +293,26 @@ function buildSamples() {
       });
     }
 
+    // قوة العمل: حاضر / إجازة / مأمورية لكل يوم (آخر 30 يوم عمل)
+    var workforce = [];
+    var baseD = new Date(2026, 11, 22);
+    for (var wd = 29; wd >= 0; wd--) {
+      var d = new Date(baseD.getTime() - wd * 86400000);
+      var dow = d.getDay();
+      if (dow === 5 || dow === 6) continue;
+      var wtotal = c.staff;
+      var wleave = Math.max(0, Math.round(wtotal * (0.05 + r() * 0.09)));
+      var wmission = Math.max(0, Math.round(wtotal * (0.03 + r() * 0.08)));
+      if (wleave + wmission > wtotal) { wmission = Math.max(0, wtotal - wleave); }
+      workforce.push({
+        date: dateStr(d.getFullYear(), d.getMonth() + 1, d.getDate()),
+        present: wtotal - wleave - wmission,
+        leave: wleave,
+        mission: wmission,
+        total: wtotal
+      });
+    }
+
     var totalTrainees = 0;
     for (var q = 0; q < courses.length; q++) totalTrainees += courses[q].trainees;
     var plannedCourses = courses.length + 2 + (ci % 2);
@@ -292,7 +327,8 @@ function buildSamples() {
       demo: true,
       plan: { year: 2026, planned_courses: plannedCourses, planned_trainees: plannedTrainees },
       courses: courses,
-      staff: staff
+      staff: staff,
+      workforce: workforce
     });
   });
   return out;
@@ -304,6 +340,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { buildSam
 var PW_HASH = '904b5e20'; // pwHash('1900')
 var LS = 'tadrib.centers.v1';
 var SAMPLE_VERSION = 3;
+/* ===== مصدر البيانات المركزي (اتركه فاضي للعمل أوفلاين بالكامل) ===== */
+var API_BASE = 'https://alsalama-api.onrender.com';
+var API_PATH = '/tadrib/centers';
+var READ_KEY_STORE = 'tadrib.readkey';
+var API_TIMEOUT = 22000;
+var AUTO_REFRESH_MIN = 10;
+var STALE_WARN_DAYS = 30;
 var CENTERS = [
   { code: 'TANTA',  name: 'معهد طنطا' },
   { code: 'GANOB',  name: 'مركز تدريب الجنوبية' },
@@ -314,7 +357,7 @@ var CENTERS = [
   { code: 'SHARQ',  name: 'مركز تدريب شرق الدلتا' }
 ];
 var TYPES = ['أعمال المزلقان', 'الحركة والبلوك', 'هندسة السكة', 'إدارية'];
-var state = { centers: {}, demo: false, tab: 'overview', centerCode: null, survey: null };
+var state = { centers: {}, demo: false, tab: 'overview', centerCode: null, survey: null, source: 'local', serverAt: null, serverError: null };
 
 /* ============ أدوات ============ */
 function esc(s) {
@@ -342,6 +385,25 @@ function fmtDate(d) {
   var p = String(d).slice(0, 10).split('-');
   if (p.length !== 3) return esc(d);
   return p[2] + '/' + p[1] + '/' + p[0];
+}
+function daysSince(iso) {
+  var t = Date.parse(iso || '');
+  if (isNaN(t)) return null;
+  return Math.floor((Date.now() - t) / 86400000);
+}
+function staleInfo(c) {
+  var d = c ? daysSince(c.generated_at) : null;
+  if (d === null) return { days: null, cls: 'miss', label: 'بدون تاريخ' };
+  if (d <= 7) return { days: d, cls: '', label: d <= 0 ? 'محدّث النهاردة' : ('منذ ' + d + ' يوم') };
+  if (d <= STALE_WARN_DAYS) return { days: d, cls: 'live', label: 'منذ ' + d + ' يوم' };
+  return { days: d, cls: 'miss', label: 'متأخر ' + d + ' يوم' };
+}
+function fmtTime(iso) {
+  var t = Date.parse(iso || '');
+  if (isNaN(t)) return '—';
+  var d = new Date(t);
+  var p = function (x) { return ('0' + x).slice(-2); };
+  return p(d.getHours()) + ':' + p(d.getMinutes());
 }
 function maskId(v) {
   if (!v) return '—';
@@ -381,6 +443,42 @@ function stats(c) {
     staffHours: sum(staff, function (x) { return x.total_hours; }),
     updated: (c && c.generated_at) || ''
   };
+}
+function workforceStats(c) {
+  var rows = (c && c.workforce) || [];
+  var list = [];
+  for (var i = 0; i < rows.length; i++) if (rows[i] && rows[i].date) list.push(rows[i]);
+  list.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+  if (!list.length) return { has: false, rows: [], latest: null, avg: null, rate: 0, days: 0 };
+  var last = list[list.length - 1];
+  var n = list.length, sp = 0, sl = 0, sm = 0, st = 0;
+  for (var j = 0; j < n; j++) {
+    sp += Number(list[j].present) || 0;
+    sl += Number(list[j].leave) || 0;
+    sm += Number(list[j].mission) || 0;
+    st += Number(list[j].total) || 0;
+  }
+  return {
+    has: true, rows: list, latest: last, days: n,
+    avg: { present: Math.round(sp / n * 10) / 10, leave: Math.round(sl / n * 10) / 10, mission: Math.round(sm / n * 10) / 10, total: Math.round(st / n * 10) / 10 },
+    rate: pctNum(Number(last.present) || 0, Number(last.total) || 0),
+    avgRate: pctNum(sp, st)
+  };
+}
+function workforceGrand() {
+  var rows = allStats().filter(function (r) { return r.data; });
+  var g = { centers: 0, present: 0, leave: 0, mission: 0, total: 0 };
+  rows.forEach(function (r) {
+    var w = workforceStats(r.data);
+    if (!w.has) return;
+    g.centers++;
+    g.present += Number(w.latest.present) || 0;
+    g.leave += Number(w.latest.leave) || 0;
+    g.mission += Number(w.latest.mission) || 0;
+    g.total += Number(w.latest.total) || 0;
+  });
+  g.rate = pctNum(g.present, g.total);
+  return g;
 }
 function allStats() {
   var out = [];
@@ -439,13 +537,27 @@ function renderBanner() {
   var el = document.getElementById('bannerSlot');
   var rows = allStats();
   var missing = rows.filter(function (r) { return !r.data; });
+  var stale = rows.filter(function (r) { return r.data && (staleInfo(r.data).days === null || staleInfo(r.data).days > STALE_WARN_DAYS); });
   var html = '';
   if (state.demo) {
-    html += '<div class="banner no-print"><span><b>بيانات تجريبية:</b> الأرقام هنا للتجربة وتُستبدل تلقائيًا عند إضافة ملفات المراكز الحقيقية. كشف موظفي طنطا مأخوذ من صورة إكسل — راجع الأسماء وأرقام الساب قبل الاستخدام الرسمي.</span>' +
+    html += '<div class="banner no-print"><span><b>بيانات تجريبية:</b> الأرقام هنا للتجربة وتُستبدل تلقائيًا عند وصول بيانات المراكز.</span>' +
       '<button class="btn sm" onclick="clearDemo()">حذف البيانات التجريبية</button></div>';
-  } else if (missing.length) {
-    html += '<div class="banner no-print"><span><b>' + missing.length + ' مركز بدون ملف:</b> ' +
-      missing.map(function (m) { return esc(m.meta.name); }).join('، ') + '</span></div>';
+  } else {
+    var bits = [];
+    if (state.source === 'server') bits.push('<b>مصدر البيانات:</b> السيرفر — آخر تحديث ' + fmtTime(state.serverAt));
+    else if (Object.keys(state.centers).length) bits.push('<b>مصدر البيانات:</b> محفوظة على هذا الجهاز' + (API_BASE ? ' (مفيش اتصال بالسيرفر)' : ''));
+    if (missing.length) bits.push('<b>' + missing.length + ' مركز بدون ملف:</b> ' + missing.map(function (m) { return esc(m.meta.name); }).join('، '));
+    if (stale.length) bits.push('<b>' + stale.length + ' مركز متأخر:</b> ' + stale.map(function (r) { var si = staleInfo(r.data); return esc(r.meta.name) + ' (' + (si.days === null ? 'بدون تاريخ' : si.days + ' يوم') + ')'; }).join('، '));
+    if (bits.length) html += '<div class="banner no-print"><span>' + bits.join(' · ') + '</span>' +
+      (API_BASE && readKey() ? '<span style="display:flex;gap:6px"><button class="btn sm" onclick="refreshServer(true)">تحديث الآن</button><button class="btn sm" onclick="changeReadKey()">تغيير المفتاح</button></span>' : '') + '</div>';
+    if (API_BASE && !readKey()) {
+      html += '<div class="banner no-print"><span><b>مفتاح القراءة مطلوب</b> لعرض بيانات المراكز الحقيقية من السيرفر. من غير المفتاح بتعرض الملفات المحفوظة على الجهاز.</span>' +
+        '<span style="display:flex;gap:6px"><input id="readKeyInput" class="keyinput" placeholder="مفتاح القراءة" dir="ltr" autocomplete="off">' +
+        '<button class="btn sm primary" onclick="saveReadKey()">حفظ وعرض</button></span></div>';
+    } else if (state.serverError && API_BASE) {
+      html += '<div class="banner bad no-print"><span>' + esc(state.serverError) + ' — بتعرض آخر بيانات محفوظة.</span>' +
+        '<button class="btn sm" onclick="changeReadKey()">تغيير المفتاح</button></div>';
+    }
   }
   el.innerHTML = html;
 }
@@ -474,6 +586,7 @@ function renderOverview() {
       return;
     }
     var comp = s.completion;
+    var si = staleInfo(r.data);
     h += '<div class="ccard" onclick="openCenter(\'' + m.code + '\')">' +
       '<h3><span>' + esc(m.name) + '</span><span class="code">' + esc(m.code) + '</span></h3>' +
       '<div class="bar ' + barClass(comp) + '"><i style="width:' + Math.min(100, comp) + '%"></i></div>' +
@@ -483,7 +596,7 @@ function renderOverview() {
       '<div><b>' + pct(s.present, s.present + s.absent) + '</b><span>حضور المتدربين</span></div>' +
       '<div><b>' + pct(s.staffPresent, s.staffPresent + s.staffAbsent) + '</b><span>حضور الموظفين</span></div>' +
       '</div>' +
-      '<div class="rowline" style="margin-top:8px"><span>' + n(s.courses) + ' دورة · ' + n(s.days) + ' يوم تدريب</span><span>' + (state.demo ? 'بيانات تجريبية' : 'آخر تحديث ' + fmtDate(s.updated)) + '</span></div>' +
+      '<div class="rowline" style="margin-top:8px"><span>' + n(s.courses) + ' دورة · ' + n(s.days) + ' يوم تدريب</span><span>' + (state.demo ? 'بيانات تجريبية' : '<span class="badge ' + si.cls + '">' + si.label + '</span> ' + fmtDate(s.updated)) + '</span></div>' +
       '</div>';
   });
   h += '</div>';
@@ -501,6 +614,58 @@ function kpi(v, label, sub) {
   return '<div class="kpi"><b>' + v + '</b><span>' + esc(label) + (sub ? ' · ' + esc(sub) : '') + '</span></div>';
 }
 
+function workforceHtml(c) {
+  var w = workforceStats(c);
+  var code = c.center_code;
+  if (!w.has) {
+    return '<div class="card"><h2>قوة العمل بمركز التدريب</h2><p class="muted">لا توجد بيانات قوة عمل في ملف هذا المركز (قسم workforce).</p></div>';
+  }
+  var h = '<div class="card"><h2>قوة العمل بمركز التدريب <span class="sub">آخر يوم مسجّل: ' + fmtDate(w.latest.date) + ' · ' + n(w.days) + ' يوم</span></h2>';
+  h += '<div class="kpis">' +
+    kpi(n(w.latest.present), 'حاضر', 'من ' + n(w.latest.total)) +
+    kpi(n(w.latest.leave), 'إجازة', 'آخر يوم') +
+    kpi(n(w.latest.mission), 'مأمورية', 'آخر يوم') +
+    kpi(pct(w.latest.present, w.latest.total), 'نسبة الحضور', 'متوسط الفترة ' + pct(w.avg.present, w.avg.total)) +
+    '</div>';
+  h += '<div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>التاريخ</th><th class="num">حاضر</th><th class="num">إجازة</th><th class="num">مأمورية</th><th class="num">الإجمالي</th><th class="num">نسبة الحضور</th></tr></thead><tbody>';
+  var rows = w.rows.slice(-10).reverse();
+  rows.forEach(function (x) {
+    h += '<tr><td class="num">' + fmtDate(x.date) + '</td><td class="num">' + n(x.present) + '</td><td class="num">' + n(x.leave) + '</td><td class="num">' + n(x.mission) + '</td><td class="num">' + n(x.total) + '</td><td class="num">' + pct(x.present, x.total) + '</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  h += '<div class="no-print" style="margin-top:10px"><button class="btn sm" onclick="printWorkforce(\'' + code + '\')">طباعة تقرير قوة العمل</button>' +
+    '<span class="muted" style="margin-inline-start:8px">يعرض آخر ' + n(rows.length) + ' يوم من ' + n(w.days) + '</span></div>';
+  h += '</div>';
+  return h;
+}
+
+function surveyCoverHtml(c, m, s) {
+  var courses = (c && c.courses) || [];
+  var from = '', to = '', lastSubmit = '';
+  courses.forEach(function (x) {
+    if (x.from && (!from || x.from < from)) from = x.from;
+    if (x.to && (!to || x.to > to)) to = x.to;
+    if (x.submitted_on && x.submitted_on > lastSubmit) lastSubmit = x.submitted_on;
+  });
+  var h = '<div class="card cover">';
+  h += '<div class="cover-head"><div class="org">الهيئة القومية لسكك حديد مصر</div><div class="dept">الإدارة العامة للتدريب</div>' +
+    '<h2>غلاف نماذج الحصر — ' + esc(c.center_name || m.name) + '</h2></div>';
+  h += '<div class="cover-grid">' +
+    coverCell(n(courses.length), 'نماذج الحصر') +
+    coverCell(n(s.done) + ' / ' + n(s.planned), 'دورات منفذة / مخططة') +
+    coverCell(fmtDate(from) + ' — ' + fmtDate(to), 'الفترة') +
+    coverCell(n(s.trainees), 'إجمالي المتدربين') +
+    coverCell(n(s.days), 'إجمالي أيام التدريب') +
+    coverCell(fmtDate(lastSubmit), 'آخر إسلام بيانات') +
+    '</div>';
+  h += '<div class="no-print" style="margin-top:10px"><button class="btn sm primary" onclick="printAllSurveys(\'' + c.center_code + '\')">طباعة كل نماذج الحصر</button></div>';
+  h += '</div>';
+  return h;
+}
+function coverCell(v, label) {
+  return '<div class="cover-cell"><b>' + v + '</b><span>' + esc(label) + '</span></div>';
+}
+
 function renderCenter(code) {
   var c = state.centers[code];
   var m = centerMeta(code);
@@ -515,6 +680,7 @@ function renderCenter(code) {
     '<button class="btn sm primary" onclick="window.print()">طباعة تقرير المركز</button> ' +
     '<button class="btn sm" onclick="printAllSurveys(\'' + code + '\')">طباعة كل نماذج الحصر</button></div>';
   h += '<div class="print-title">تقرير مركز: ' + esc(m.name) + (state.demo ? ' (بيانات تجريبية)' : '') + '</div>';
+  h += surveyCoverHtml(c, m, s);
   h += '<div class="card"><h2>' + esc(c.center_name || m.name) + ' <span class="sub">' + esc(code) +
     (state.demo ? ' · بيانات تجريبية' : ' · آخر تحديث ' + fmtDate(c.generated_at)) + '</span></h2>' +
     '<div class="kpis">' +
@@ -525,6 +691,7 @@ function renderCenter(code) {
     kpi(n(s.days), 'أيام التدريب', 'لكل الدورات') +
     kpi(pct(s.staffPresent, s.staffPresent + s.staffAbsent), 'حضور الموظفين', n(s.staffCount) + ' موظف') +
     '</div></div>';
+  h += workforceHtml(c);
 
   h += '<div class="card"><h2>الدورات <span class="sub">' + n(s.courses) + ' دورة — اضغط «نموذج الحصر» لعرض النموذج وطباعته</span></h2>' +
     '<div class="tbl-wrap"><table><thead><tr>' +
@@ -613,6 +780,76 @@ function renderSurvey() {
     '<button class="btn sm primary" onclick="window.print()">طباعة النموذج</button></div>' + sheetHtml(c, x);
   document.getElementById('view').innerHTML = h;
 }
+function workforceSheetHtml(c, m) {
+  var w = workforceStats(c);
+  var h = '<div class="sheet"><div class="sh-head"><div class="org">الهيئة القومية لسكك حديد مصر</div>' +
+    '<div class="dept">الإدارة العامة للتدريب — ' + esc(m.name) + '</div>' +
+    '<h3>تقرير قوة العمل</h3></div>';
+  if (!w.has) {
+    h += '<p style="text-align:center;padding:26px 0;font-size:14px">لا توجد بيانات لهذا المركز.</p>';
+  } else {
+    h += '<table><tbody>' +
+      '<tr><td class="lbl">آخر يوم مسجّل</td><td class="num">' + fmtDate(w.latest.date) + '</td><td class="lbl">عدد الأيام المسجلة</td><td class="num">' + n(w.days) + '</td></tr>' +
+      '<tr><td class="lbl">حاضر</td><td class="num">' + n(w.latest.present) + '</td><td class="lbl">إجازة</td><td class="num">' + n(w.latest.leave) + '</td></tr>' +
+      '<tr><td class="lbl">مأمورية</td><td class="num">' + n(w.latest.mission) + '</td><td class="lbl">إجمالي القوة</td><td class="num">' + n(w.latest.total) + '</td></tr>' +
+      '<tr><td class="lbl">نسبة الحضور</td><td class="num">' + pct(w.latest.present, w.latest.total) + '</td><td class="lbl">متوسط الفترة</td><td class="num">' + pct(w.avg.present, w.avg.total) + '</td></tr>' +
+      '</tbody></table>';
+    var printRows = w.rows.slice(-15).reverse();
+    h += '<h3 style="font-size:13px;margin:14px 0 6px">التفصيل اليومي <span style="font-weight:400;color:#555;font-size:11px">(آخر ' + printRows.length + ' يوم من ' + w.days + ')</span></h3>';
+    h += '<table><thead><tr><th>التاريخ</th><th class="num">حاضر</th><th class="num">إجازة</th><th class="num">مأمورية</th><th class="num">الإجمالي</th><th class="num">نسبة الحضور</th></tr></thead><tbody>';
+    printRows.forEach(function (x) {
+      h += '<tr><td class="num">' + fmtDate(x.date) + '</td><td class="num">' + n(x.present) + '</td><td class="num">' + n(x.leave) + '</td><td class="num">' + n(x.mission) + '</td><td class="num">' + n(x.total) + '</td><td class="num">' + pct(x.present, x.total) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+  }
+  h += '<div class="sign"><div>مسئول شئون العاملين</div><div>مدير المركز</div><div>مدير إدارة التدريب</div></div>';
+  h += '<div class="muted" style="margin-top:12px;text-align:center">' + (state.demo ? 'بيانات تجريبية للعرض' : 'مصدر البيانات: برنامج TadribAttendance') + '</div>';
+  h += '</div>';
+  return h;
+}
+function workforceTotalSheetHtml() {
+  var gw = workforceGrand();
+  var h = '<div class="sheet"><div class="sh-head"><div class="org">الهيئة القومية لسكك حديد مصر</div>' +
+    '<div class="dept">الإدارة العامة للتدريب</div><h3>إجمالي قوة العمل — مراكز التدريب</h3></div>';
+  h += '<table><thead><tr><th>المركز</th><th>آخر يوم</th><th class="num">حاضر</th><th class="num">إجازة</th><th class="num">مأمورية</th><th class="num">الإجمالي</th><th class="num">نسبة الحضور</th></tr></thead><tbody>';
+  CENTERS.forEach(function (m) {
+    var c = state.centers[m.code];
+    var w = workforceStats(c);
+    if (!w.has) { h += '<tr><td>' + esc(m.name) + '</td><td colspan="6" style="text-align:center">لا توجد بيانات لهذا المركز</td></tr>'; return; }
+    h += '<tr><td>' + esc(m.name) + '</td><td class="num">' + fmtDate(w.latest.date) + '</td>' +
+      '<td class="num">' + n(w.latest.present) + '</td><td class="num">' + n(w.latest.leave) + '</td><td class="num">' + n(w.latest.mission) + '</td>' +
+      '<td class="num">' + n(w.latest.total) + '</td><td class="num">' + pct(w.latest.present, w.latest.total) + '</td></tr>';
+  });
+  h += '</tbody><tfoot><tr><td colspan="2">الإجمالي العام</td><td class="num">' + n(gw.present) + '</td><td class="num">' + n(gw.leave) + '</td><td class="num">' + n(gw.mission) + '</td><td class="num">' + n(gw.total) + '</td><td class="num">' + pct(gw.present, gw.total) + '</td></tr></tfoot></table>';
+  h += '<div class="sign"><div>مسئول شئون العاملين</div><div>مدير إدارة التدريب</div><div>رئيس الهيئة</div></div>';
+  h += '<div class="muted" style="margin-top:12px;text-align:center">' + (state.demo ? 'بيانات تجريبية للعرض' : 'مصدر البيانات: برنامج TadribAttendance') + '</div>';
+  h += '</div>';
+  return h;
+}
+function printWorkforce(code) {
+  var c = state.centers[code];
+  var m = centerMeta(code);
+  var h = '<div class="no-print" style="margin-bottom:10px">' +
+    '<button class="btn sm" onclick="openCenter(\'' + code + '\')">‹ رجوع للمركز</button> ' +
+    '<button class="btn sm primary" onclick="window.print()">طباعة</button></div>' + workforceSheetHtml(c, m);
+  state.tab = 'wfprint'; state.centerCode = code;
+  document.getElementById('view').innerHTML = h;
+  window.scrollTo(0, 0);
+}
+function printWorkforceAll() {
+  var h = '<div class="no-print" style="margin-bottom:10px">' +
+    '<button class="btn sm" onclick="goTab(\'totals\')">‹ رجوع للإجماليات</button> ' +
+    '<button class="btn sm primary" onclick="window.print()">طباعة الكل</button>' +
+    '<span class="muted" style="margin-inline-start:8px">سبعة مراكز + صفحة الإجمالي العام</span></div>';
+  CENTERS.forEach(function (m) {
+    h += '<div style="page-break-after:always;margin-bottom:18px">' + workforceSheetHtml(state.centers[m.code], m) + '</div>';
+  });
+  h += '<div>' + workforceTotalSheetHtml() + '</div>';
+  state.tab = 'wfprintall';
+  document.getElementById('view').innerHTML = h;
+  window.scrollTo(0, 0);
+}
+
 function printAllSurveys(code) {
   var c = state.centers[code];
   if (!c) return;
@@ -633,11 +870,11 @@ function renderTotals() {
   var g = grand();
   var h = '<div class="print-title">إجماليات مراكز التدريب' + (state.demo ? ' (بيانات تجريبية)' : '') + '</div>';
   h += '<div class="card"><h2>مقارنة المراكز</h2><div class="tbl-wrap"><table><thead><tr>' +
-    '<th class="nowrap">المركز</th><th class="num">مخطط</th><th class="num">منفذ</th><th class="num">إنجاز الخطة</th><th class="num">دورات</th><th class="num">متدربون</th><th class="num">أيام تدريب</th><th class="num">حضور المتدربين</th><th class="num">نجاح</th><th class="num">موظفون</th><th class="num">حضور الموظفين</th>' +
+    '<th class="nowrap">المركز</th><th class="num">مخطط</th><th class="num">منفذ</th><th class="num">إنجاز الخطة</th><th class="num">دورات</th><th class="num">متدربون</th><th class="num">أيام تدريب</th><th class="num">حضور المتدربين</th><th class="num">نجاح</th><th class="num">موظفون</th><th class="num">حضور الموظفين</th><th>آخر تحديث</th>' +
     '</tr></thead><tbody>';
   rows.forEach(function (r) {
     if (!r.s) {
-      h += '<tr><td>' + esc(r.meta.name) + '</td><td colspan="10" class="muted">لا يوجد ملف</td></tr>';
+      h += '<tr><td>' + esc(r.meta.name) + '</td><td colspan="11" class="muted">لا يوجد ملف</td></tr>';
       return;
     }
     var s = r.s;
@@ -645,12 +882,13 @@ function renderTotals() {
       '<td class="num">' + n(s.planned) + '</td><td class="num">' + n(s.done) + '</td><td class="num">' + pct(s.done, s.planned) + '</td>' +
       '<td class="num">' + n(s.courses) + '</td><td class="num">' + n(s.trainees) + '</td><td class="num">' + n(s.days) + '</td>' +
       '<td class="num">' + pct(s.present, s.present + s.absent) + '</td><td class="num">' + pct(s.passed, s.passed + s.failed) + '</td>' +
-      '<td class="num">' + n(s.staffCount) + '</td><td class="num">' + pct(s.staffPresent, s.staffPresent + s.staffAbsent) + '</td></tr>';
+      '<td class="num">' + n(s.staffCount) + '</td><td class="num">' + pct(s.staffPresent, s.staffPresent + s.staffAbsent) + '</td>' +
+      '<td class="nowrap">' + fmtDate(s.updated) + ' <span class="badge ' + staleInfo(r.data).cls + '">' + staleInfo(r.data).label + '</span></td></tr>';
   });
   h += '</tbody><tfoot><tr><td>الإجمالي</td><td class="num">' + n(g.planned) + '</td><td class="num">' + n(g.done) + '</td><td class="num">' + pct(g.done, g.planned) + '</td>' +
     '<td class="num">' + n(g.courses) + '</td><td class="num">' + n(g.trainees) + '</td><td class="num">' + n(g.days) + '</td>' +
     '<td class="num">' + pct(g.present, g.present + g.absent) + '</td><td class="num">' + pct(g.passed, g.passed + g.failed) + '</td>' +
-    '<td class="num">' + n(g.staffCount) + '</td><td class="num">' + pct(g.staffPresent, g.staffPresent + g.staffAbsent) + '</td></tr></tfoot></table></div></div>';
+    '<td class="num">' + n(g.staffCount) + '</td><td class="num">' + pct(g.staffPresent, g.staffPresent + g.staffAbsent) + '</td><td></td></tr></tfoot></table></div></div>';
 
   h += '<div class="card"><h2>التوزيع حسب نوع الدورة</h2><div class="tbl-wrap"><table><thead><tr><th>نوع الدورة</th><th class="num">عدد الدورات</th><th class="num">المتدربون</th><th class="num">أيام التدريب</th><th class="num">حضور</th><th class="num">نجاح</th></tr></thead><tbody>';
   var byType = {};
@@ -671,6 +909,26 @@ function renderTotals() {
     h += '<tr><td>' + esc(t) + '</td><td class="num">' + n(b.n) + '</td><td class="num">' + n(b.tr) + '</td><td class="num">' + n(b.d) + '</td><td class="num">' + pct(b.p, b.p + b.a) + '</td><td class="num">' + pct(b.pa, b.pa + b.f) + '</td></tr>';
   });
   h += '</tbody></table></div></div>';
+
+  var gw = workforceGrand();
+  h += '<div class="card"><h2>قوة العمل — كل المراكز <span class="sub">آخر يوم مسجّل لكل مركز</span></h2>';
+  h += '<div class="kpis">' +
+    kpi(n(gw.present), 'حاضر', 'من ' + n(gw.total)) +
+    kpi(n(gw.leave), 'إجازة', n(gw.centers) + ' مركز') +
+    kpi(n(gw.mission), 'مأمورية', 'آخر يوم') +
+    kpi(pct(gw.present, gw.total), 'نسبة الحضور', 'إجمالي القوة ' + n(gw.total)) +
+    '</div>';
+  h += '<div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th class="nowrap">المركز</th><th>آخر يوم</th><th class="num">حاضر</th><th class="num">إجازة</th><th class="num">مأمورية</th><th class="num">الإجمالي</th><th class="num">نسبة الحضور</th></tr></thead><tbody>';
+  rows.forEach(function (r) {
+    var w = r.data ? workforceStats(r.data) : { has: false };
+    if (!w.has) { h += '<tr><td class="nowrap">' + esc(r.meta.name) + '</td><td colspan="6" class="muted">لا توجد بيانات</td></tr>'; return; }
+    h += '<tr><td class="nowrap">' + esc(r.meta.name) + '</td><td class="num">' + fmtDate(w.latest.date) + '</td>' +
+      '<td class="num">' + n(w.latest.present) + '</td><td class="num">' + n(w.latest.leave) + '</td><td class="num">' + n(w.latest.mission) + '</td>' +
+      '<td class="num">' + n(w.latest.total) + '</td><td class="num">' + pct(w.latest.present, w.latest.total) + '</td></tr>';
+  });
+  h += '</tbody><tfoot><tr><td colspan="2">الإجمالي</td><td class="num">' + n(gw.present) + '</td><td class="num">' + n(gw.leave) + '</td><td class="num">' + n(gw.mission) + '</td><td class="num">' + n(gw.total) + '</td><td class="num">' + pct(gw.present, gw.total) + '</td></tr></tfoot></table></div>';
+  h += '<div class="no-print" style="margin-top:10px"><button class="btn sm primary" onclick="printWorkforceAll()">طباعة قوة العمل — كل المراكز</button></div>';
+  h += '</div>';
   document.getElementById('view').innerHTML = h;
 }
 
@@ -710,6 +968,7 @@ function renderHowto() {
     row('plan.year', 'لا', 'سنة الخطة') +
     row('courses[]', 'نعم', 'مصفوفة الدورات، الحقول تحت') +
     row('staff[]', 'لا', 'حضور وانصراف موظفي المركز') +
+    row('workforce[]', 'لا', 'قوة العمل لكل يوم: <code>date, present, leave, mission, total</code>') +
     '</tbody></table></div>' +
     '<h3 style="font-size:14px;margin:14px 0 6px">حقول الدورة</h3>' +
     '<div class="spec"><table><thead><tr><th>الحقل</th><th>إلزامي</th><th>المعنى</th></tr></thead><tbody>' +
@@ -779,6 +1038,7 @@ function handleFiles(fileList) {
         else {
           if (state.demo) { state.demo = false; state.centers = {}; }
           state.centers[o.center_code] = o; ok++;
+          state.source = 'local';
         }
       } catch (e) { errs.push(f.name + ': ملف غير صالح'); }
       pending--; if (!pending) done();
@@ -827,6 +1087,8 @@ function render() {
   renderBanner();
   if (state.tab === 'center') renderCenter(state.centerCode);
   else if (state.tab === 'surveys') printAllSurveys(state.centerCode);
+  else if (state.tab === 'wfprint') printWorkforce(state.centerCode);
+  else if (state.tab === 'wfprintall') printWorkforceAll();
   else if (state.tab === 'survey') renderSurvey();
   else if (state.tab === 'totals') renderTotals();
   else if (state.tab === 'howto') renderHowto();
@@ -850,6 +1112,100 @@ function unlock() {
   document.getElementById('gate').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   try { sessionStorage.setItem('tadrib.unlocked', '1'); } catch (e) { }
+  startServerSync();
+}
+
+/* ============ مصدر البيانات المركزي ============ */
+var serverStarted = false;
+function readKey() {
+  try { return localStorage.getItem(READ_KEY_STORE) || ''; } catch (e) { return ''; }
+}
+function setReadKey(k) {
+  try {
+    if (k) localStorage.setItem(READ_KEY_STORE, k);
+    else localStorage.removeItem(READ_KEY_STORE);
+  } catch (e) { /* ignore */ }
+}
+function saveReadKey() {
+  var el = document.getElementById('readKeyInput');
+  var v = el ? String(el.value || '').trim() : '';
+  if (!v) { toast('اكتب مفتاح القراءة'); return; }
+  setReadKey(v);
+  state.serverError = null;
+  render();
+  refreshServer(true);
+}
+function changeReadKey() {
+  setReadKey('');
+  state.serverError = null;
+  render();
+}
+function apiUrl() {
+  return API_BASE + API_PATH + '?key=' + encodeURIComponent(readKey());
+}
+function parseCentersPayload(j) {
+  if (!j) return [];
+  if (Array.isArray(j)) return j;
+  if (Array.isArray(j.centers)) return j.centers;
+  if (Array.isArray(j.data)) return j.data;
+  if (typeof j === 'object') {
+    var out = [];
+    for (var k in j) {
+      var v = j[k];
+      if (v && typeof v === 'object' && (v.format === 'tadrib-summary' || v.courses)) out.push(v);
+    }
+    return out;
+  }
+  return [];
+}
+function refreshServer(manual) {
+  if (!API_BASE || typeof fetch !== 'function') return;
+  if (!readKey()) {
+    state.serverError = 'مفتاح القراءة مطلوب لعرض بيانات المراكز الحقيقية';
+    renderBanner();
+    if (manual) toast('اكتب مفتاح القراءة الأول');
+    return;
+  }
+  fetchOnce(manual, 1);
+}
+function fetchOnce(manual, attempt) {
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, API_TIMEOUT);
+  fetch(apiUrl(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    .then(function (r) {
+      if (r.status === 401) throw new Error('مفتاح القراءة غير صحيح');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (j) {
+      var arr = parseCentersPayload(j);
+      if (!arr.length) throw new Error('مفيش بيانات');
+      var fresh = {}, ok = 0;
+      arr.forEach(function (o) { if (!validateCenter(o)) { fresh[o.center_code] = o; ok++; } });
+      if (!ok) throw new Error('مفيش بيانات صالحة');
+      state.centers = fresh; state.demo = false; state.source = 'server'; state.serverAt = new Date().toISOString(); state.serverError = null;
+      save(); render();
+      if (manual) toast('تم التحديث من السيرفر: ' + ok + ' مركز');
+    })
+    .catch(function (e) {
+      clearTimeout(timer);
+      var msg = (e && e.message) ? e.message : 'خطأ في الاتصال';
+      var authErr = msg.indexOf('401') >= 0 || msg.indexOf('مفتاح') >= 0;
+      if (!authErr && attempt < 2) {
+        setTimeout(function () { fetchOnce(manual, attempt + 1); }, 2500);
+        return;
+      }
+      state.serverError = msg;
+      renderBanner();
+      if (manual) toast(authErr ? msg : 'تعذر الاتصال بالسيرفر — بنعرض آخر بيانات محفوظة');
+    })
+    .then(function () { clearTimeout(timer); });
+}
+function startServerSync() {
+  if (serverStarted || !API_BASE || typeof fetch !== 'function') return;
+  serverStarted = true;
+  refreshServer(false);
+  setInterval(function () { if (!document.hidden) refreshServer(false); }, AUTO_REFRESH_MIN * 60000);
 }
 
 /* ============ واجهة للبرنامج (دمج أوفلاين) ============ */
@@ -880,6 +1236,13 @@ window.Tadrib = {
     var g = grand();
     return { centers: g.centersLinked, planned: g.planned, done: g.done, courses: g.courses, trainees: g.trainees };
   },
+  refresh: function () { refreshServer(true); },
+  setApi: function (base, key) {
+    API_BASE = base || ''; API_KEY = key || ''; serverStarted = false;
+    startServerSync();
+    return { api: API_BASE };
+  },
+  source: function () { return { source: state.source, serverAt: state.serverAt, error: state.serverError }; },
   print: function () { window.print(); }
 };
 
