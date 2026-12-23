@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة متابعة مراكز التدريب — سكك حديد مصر</title>
+<style>
+:root{--ink:#14231d;--muted:#5f6f68;--bg:#eef2ef;--card:#fff;--line:#dbe3de;--accent:#0e6b4e;--soft:#e6f2ec;--gold:#a9761a;--bad:#b3261e;--warn:#a15c00}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:0 14px}
+header.top{background:#0e3b2e;color:#fff;padding:13px 0}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.brand h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
+.brand p{margin:2px 0 0;color:#a9c9bd;font-size:12px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;border-radius:9px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#9fc3b4}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#0b5b43}
+.btn.dark{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.btn.dark:hover{background:rgba(255,255,255,.2)}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:7px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 12px}
+.tabs button{border:1px solid var(--line);background:#fff;color:#3f5348;padding:7px 14px;border-radius:99px;font:inherit;font-size:13.5px;cursor:pointer}
+.tabs button.on{background:#0e3b2e;color:#fff;border-color:#0e3b2e}
+.banner{background:#fff8e6;border:1px solid #f0dcae;color:#6b4a00;border-radius:11px;padding:9px 12px;font-size:13px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.banner.ok{background:var(--soft);border-color:#cfe5db;color:#0b5b43}
+.banner.bad{background:#fdeceb;border-color:#f6cfcc;color:#8c1d18}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.kpi b{display:block;font-size:21px;line-height:1.25;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11.5px;color:var(--muted)}
+.centers{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.ccard:hover{border-color:#9fc3b4;box-shadow:0 1px 2px rgba(20,35,29,.06),0 10px 26px rgba(20,35,29,.07)}
+.ccard h3{margin:0;font-size:15.5px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.ccard .code{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.4px}
+.bar{height:8px;background:#e8eeea;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.bar.warn i{background:var(--gold)}
+.bar.bad i{background:var(--bad)}
+.rowline{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.mini div{background:#f6f9f7;border-radius:9px;padding:6px 8px}
+.mini b{display:block;font-size:14.5px;font-variant-numeric:tabular-nums}
+.mini span{font-size:10.5px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:16.5px}
+.card h2 .sub{font-weight:400;font-size:12.5px;color:var(--muted);margin-inline-start:6px}
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{background:#f3f7f4;font-size:11.5px;color:#3f5348;font-weight:600;white-space:nowrap}
+tbody tr:hover{background:#fafcfb}
+tr:last-child td{border-bottom:none}
+tfoot td{font-weight:700;background:#f3f7f4;border-top:2px solid #cfe0d7}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--soft);color:#0b5b43;border:1px solid #cfe5db;white-space:nowrap}
+.badge.miss{background:#fdeceb;color:#8c1d18;border-color:#f6cfcc}
+.badge.live{background:#fff6e5;color:#8a5a00;border-color:#f3ddb0}
+.muted{color:var(--muted);font-size:12.5px}
+.small{font-size:12px}
+.nowrap{white-space:nowrap}
+.linkbtn{background:none;border:none;color:#0b5b43;text-decoration:underline;cursor:pointer;font:inherit;font-size:12.5px;padding:0;white-space:nowrap}
+.gate{max-width:400px;margin:14vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center}
+.gate h2{margin:0 0 4px;font-size:18px}
+.gate p{margin:0 0 16px;color:var(--muted);font-size:13px}
+.gate input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;text-align:center;letter-spacing:1px}
+.gate button{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:none;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.gate .err{color:var(--bad);font-size:12.5px;min-height:18px;margin-top:8px}
+.drop{border:2px dashed #b9cdc3;border-radius:12px;padding:16px;text-align:center;background:#f8fbf9;color:#4a5f55;font-size:13px}
+.drop.over{border-color:var(--accent);background:var(--soft)}
+.toast{position:fixed;inset-inline:0;bottom:14px;display:flex;justify-content:center;pointer-events:none;z-index:60}
+.toast div{background:#14231d;color:#fff;padding:9px 15px;border-radius:99px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.sheet{background:#fff;border:1px solid #b9c6bf;border-radius:8px;padding:16px;max-width:860px;margin:0 auto}
+.sheet .sh-head{text-align:center;border-bottom:2px solid #14231d;padding-bottom:8px;margin-bottom:12px}
+.sheet .sh-head .org{font-weight:700;font-size:15px}
+.sheet .sh-head .dept{font-size:12.5px;color:#333}
+.sheet .sh-head h3{margin:6px 0 0;font-size:16px}
+.sheet table{border:1px solid #14231d;font-size:12.5px}
+.sheet th,.sheet td{border:1px solid #14231d;padding:6px 8px;background:#fff}
+.sheet th{background:#eef2ef;font-size:12px}
+.sheet .lbl{background:#f3f7f4;font-weight:600;width:24%}
+.sheet .sign{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;font-size:12.5px;text-align:center}
+.sheet .sign div{border-top:1px solid #14231d;padding-top:6px}
+.spec{font-size:12.5px}
+.spec code{background:#f1f5f2;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-family:Consolas,monospace;direction:ltr;display:inline-block}
+pre{background:#0f1c17;color:#d7e6df;padding:12px;border-radius:10px;overflow:auto;font-size:11.5px;direction:ltr;text-align:left;line-height:1.5}
+ol.steps{padding-inline-start:20px;margin:6px 0}
+ol.steps li{margin-bottom:6px}
+.hidden{display:none!important}
+@media print{
+  body{background:#fff;font-size:11.5px}
+  .no-print{display:none!important}
+  .wrap{max-width:none;padding:0}
+  header.top{display:none}
+  .card,.tbl-wrap,.ccard{border:none;box-shadow:none;border-radius:0;padding:0;margin-bottom:10px}
+  .sheet{border:none;padding:0;max-width:none}
+  table{font-size:10.5px}
+  th,td{padding:4px 5px}
+  thead{display:table-header-group}
+  tr{page-break-inside:avoid}
+  .kpis{gap:6px}
+  .kpi{border:1px solid #999;border-radius:6px;padding:6px}
+  .kpi b{font-size:15px}
+  .print-title{display:block!important;margin-bottom:8px;font-size:14px;font-weight:700;text-align:center}
+  @page{size:A4;margin:11mm}
+}
+.print-title{display:none}
+</style>
+</head>
+<body>
+<div id="gate">
+  <form class="gate" id="gateForm">
+    <h2>لوحة متابعة مراكز التدريب</h2>
+    <p>الهيئة القومية لسكك حديد مصر — الإدارة العامة للتدريب</p>
+    <input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password" aria-label="كلمة السر">
+    <button type="submit">دخول</button>
+    <div class="err" id="gateErr"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header class="top no-print">
+    <div class="wrap">
+      <div class="brand">
+        <h1>لوحة متابعة مراكز التدريب</h1>
+        <p id="brandSub">الهيئة القومية لسكك حديد مصر — الإدارة العامة للتدريب</p>
+      </div>
+      <div class="hbtns">
+        <label class="btn dark" for="fileInput">إضافة ملفات المراكز</label>
+        <input id="fileInput" type="file" accept=".json,application/json" multiple class="hidden">
+        <button class="btn dark" id="btnPrint">طباعة</button>
+        <button class="btn dark" id="btnClear">حذف البيانات</button>
+      </div>
+    </div>
+  </header>
+  <div class="wrap">
+    <div id="bannerSlot"></div>
+    <nav class="tabs no-print" id="tabs">
+      <button data-tab="overview" class="on">نظرة عامة</button>
+      <button data-tab="totals">الإجماليات</button>
+      <button data-tab="howto">طريقة الاستخدام</button>
+    </nav>
+    <div id="view"></div>
+    <div class="muted no-print" style="padding:18px 0 26px;text-align:center">
+      البيانات تُقرأ داخل المتصفح فقط. لا تُرفع إلى أي سيرفر، والرقم القومي لا يخرج من المركز.
+    </div>
+  </div>
+</div>
+<div class="toast hidden" id="toast"><div id="toastMsg"></div></div>
+
+<script>
+/* ============ البيانات التجريبية ============ */
+/* مولّد البيانات التجريبية — سبع مراكز تدريب */
+function buildSamples() {
+  var CENTERS = [
+    { code: 'TANTA',  name: 'معهد طنطا',                 planned: 24, plannedTrainees: 640, courses: 7, staff: 5, real: true },
+    { code: 'GANOB',  name: 'مركز تدريب الجنوبية',        planned: 18, plannedTrainees: 420, courses: 5, staff: 4 },
+    { code: 'WOSTA',  name: 'مركز تدريب المنطقة الوسطى',  planned: 20, plannedTrainees: 500, courses: 5, staff: 4 },
+    { code: 'ALEX',   name: 'مركز تدريب الإسكندرية',      planned: 16, plannedTrainees: 380, courses: 4, staff: 3 },
+    { code: 'WARDAN', name: 'معهد وردان',                 planned: 22, plannedTrainees: 560, courses: 6, staff: 4 },
+    { code: 'FARAZ',  name: 'مركز تدريب الفرز',           planned: 14, plannedTrainees: 320, courses: 4, staff: 3 },
+    { code: 'SHARQ',  name: 'مركز تدريب شرق الدلتا',      planned: 19, plannedTrainees: 460, courses: 5, staff: 4 }
+  ];
+
+  var FIRST = ['أحمد','محمود','رامي','محمد','مصطفى','هشام','سيد','عمرو','كريم','طارق','ياسر','إبراهيم','خالد','وليد','عادل','سامي','حسام','شريف','أيمن','بلال','نادر','رضا','فتحي','منى','هالة','سمر','نهى','إيمان','دعاء','أميرة','شيماء','سماح'];
+  var LAST = ['سلامة','نبيه','السيد','الجندي','كمال','عبد الله','فتحي','إبراهيم','حسن','منصور','عبد العزيز','الشرقاوي','عادل','رمضان','صابر','النجار','جابر','عمر','الأنصاري','قنديل','مصطفى','عبد الحميد','الشامي','السعيد','عبد الرحمن','سامي','فؤاد','صبري','مجدي','علي'];
+
+  var JOBS = ['فني إشارات','ملاحظ بلوك','فني مزلقان','مهندس سكة','فني اتصالات','مراقب تشغيل','محصل تذاكر','أخصائي شئون إدارية','فني كهرباء','رئيس قطار','مساعد قائد قطار','مهندس إشارات'];
+  var SECTORS = ['هندسة السكة','الحركة والبلوك','الإشارات','الشئون الإدارية','الصيانة'];
+  var TYPES = ['أعمال المزلقان','الحركة والبلوك','هندسة السكة','إدارية'];
+  var LECTURERS = ['أحمد الجندي','مهندس سامي عبد الحميد','د. نهى فؤاد','مهندس طارق الشامي','أ. سماح علي','مهندس رضا السعيد'];
+
+  var NAMES = {
+    'TANTA': [
+      { sap: '900001', name: 'أحمد سلامة',   job: 'أخصائي شئون إدارية', sector: 'الشئون الإدارية' },
+      { sap: '900002', name: 'محمود نبيه',   job: 'فني إشارات',         sector: 'الإشارات' },
+      { sap: '900003', name: 'رامي السيد',   job: 'ملاحظ بلوك',         sector: 'الحركة والبلوك' },
+      { sap: '900004', name: 'أحمد الجندي',  job: 'مهندس سكة (ومحاضر)', sector: 'هندسة السكة' },
+      { sap: '900005', name: 'محمد كمال',    job: 'فني مزلقان',         sector: 'هندسة السكة' }
+    ]
+  };
+
+  var COURSE_TITLES = {
+    'أعمال المزلقان': ['أعمال المزلقان — دفعة {n}', 'صيانة المزلقانات الكهربائية', 'تشغيل المزلقانات اليدوية'],
+    'الحركة والبلوك': ['الحركة والبلوك — دفعة {n}', 'إجراءات البلوك عند الأعطال', 'لوائح الحركة والسير'],
+    'هندسة السكة': ['هندسة السكة — دفعة {n}', 'لحام القضبان ومعدات السكة', 'فحص وصيانة المسار'],
+    'إدارية': ['المهارات الإدارية', 'السلامة والصحة المهنية', 'الحاسب الآلي — أساسيات', 'خدمة العملاء']
+  };
+  var VENUES = ['قاعة التدريب الرئيسية', 'قاعة المحاضرات', 'الورشة التدريبية', 'قاعة الوسائل التعليمية'];
+
+  function rng(seed) {
+    var s = seed % 2147483647; if (s <= 0) s += 2147483646;
+    return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  }
+  function pad(n, w) { var t = '' + n; while (t.length < w) t = '0' + t; return t; }
+  function dateStr(y, m, d) {
+    return y + '-' + pad(m, 2) + '-' + pad(d, 2);
+  }
+
+  var out = [];
+  CENTERS.forEach(function (c, ci) {
+    var r = rng(1234 + ci * 97);
+    var courses = [];
+    var startMonth = 1;
+    for (var k = 0; k < c.courses; k++) {
+      var type = TYPES[(ci + k) % TYPES.length];
+      var titles = COURSE_TITLES[type];
+      var tname = titles[k % titles.length].replace('{n}', String(1 + Math.floor(k / titles.length) + 1));
+      var m = startMonth + Math.floor(k * (11 / c.courses));
+      if (m > 11) m = 11;
+      var d0 = 2 + Math.floor(r() * 20);
+      var days = 4 + Math.floor(r() * 9);
+      var d1 = Math.min(28, d0 + days);
+      var trainees = 12 + Math.floor(r() * 17);
+      var rate = 0.84 + r() * 0.13;
+      var present = Math.round(trainees * days * rate);
+      var absent = trainees * days - present;
+      var passRate = 0.78 + r() * 0.19;
+      var passed = Math.round(trainees * passRate);
+      var lecturer = (c.real && (k % 2 === 0)) ? 'أحمد الجندي' : LECTURERS[(ci + k) % LECTURERS.length];
+      var roster = [];
+      for (var t = 0; t < trainees; t++) {
+        var fi = (ci * 7 + k * 5 + t * 3) % FIRST.length;
+        var li = (ci * 5 + k * 3 + t * 7) % LAST.length;
+        var nm = FIRST[fi] + ' ' + LAST[li];
+        if (NAMES[c.code] && t < NAMES[c.code].length) {
+          var real = NAMES[c.code][t];
+          roster.push({ sap: real.sap, name: real.name, job: real.job, sector: real.sector, id_last5: pad(t + 1, 5) });
+          continue;
+        }
+        roster.push({
+          sap: String(100000 + ci * 1000 + k * 50 + t),
+          name: nm,
+          job: JOBS[(ci + k + t) % JOBS.length],
+          sector: SECTORS[(ci + t) % SECTORS.length],
+          id_last5: pad(((ci + 1) * 100 + k * 10 + t) % 99999 + 1, 5)
+        });
+      }
+      courses.push({
+        sap_code: String(4000 + ci * 100 + k * 11),
+        name: tname,
+        type: type,
+        from: dateStr(2026, m, d0),
+        to: dateStr(2026, m, d1),
+        days: days,
+        venue: VENUES[(ci + k) % VENUES.length] + ' — ' + c.name,
+        lecturer: lecturer,
+        trainees: trainees,
+        present: present,
+        absent: absent,
+        passed: passed,
+        failed: trainees - passed,
+        avg_score: Math.round((62 + r() * 26) * 10) / 10,
+        submitted_on: dateStr(2026, m, Math.min(28, d1 + 1)),
+        status: (ci === 3 && k === c.courses - 1) ? 'جارية' : 'منفذة',
+        roster: roster
+      });
+    }
+
+    var staff = [];
+    for (var s = 0; s < c.staff; s++) {
+      var preset = NAMES[c.code] && NAMES[c.code][s];
+      var pres = 214 + Math.floor(r() * 28);
+      var abs = 4 + Math.floor(r() * 14);
+      staff.push({
+        sap: preset ? preset.sap : String(700000 + ci * 100 + s),
+        name: preset ? preset.name : FIRST[(ci * 3 + s * 5) % FIRST.length] + ' ' + LAST[(ci * 4 + s * 3) % LAST.length],
+        job: preset ? preset.job : JOBS[(ci + s) % JOBS.length],
+        sector: preset ? preset.sector : SECTORS[(ci + s) % SECTORS.length],
+        present_days: pres,
+        absent_days: abs,
+        late_days: Math.floor(r() * 18),
+        early_leave_days: Math.floor(r() * 7),
+        avg_in: '07:' + pad(30 + Math.floor(r() * 28), 2),
+        avg_out: '14:' + pad(Math.floor(r() * 55), 2),
+        total_hours: Math.round((pres * (6.4 + r() * 0.9)) * 10) / 10
+      });
+    }
+
+    var totalTrainees = 0;
+    for (var q = 0; q < courses.length; q++) totalTrainees += courses[q].trainees;
+    var plannedCourses = courses.length + 2 + (ci % 2);
+    var plannedTrainees = Math.round(totalTrainees * 1.22 / 10) * 10;
+    out.push({
+      format: 'tadrib-summary',
+      version: 1,
+      center_code: c.code,
+      center_name: c.name,
+      generated_at: '2026-12-23T17:30:00+02:00',
+      program: 'TadribAttendance 2.2',
+      demo: true,
+      plan: { year: 2026, planned_courses: plannedCourses, planned_trainees: plannedTrainees },
+      courses: courses,
+      staff: staff
+    });
+  });
+  return out;
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = { buildSamples: buildSamples };
+
+
+/* ============ ثوابت ============ */
+var PW_HASH = 'a306af29a65cd9b35212cece298a551283439a2570ab5bf57d5fe6c469fe8b86';
+var LS = 'tadrib.centers.v1';
+var CENTERS = [
+  { code: 'TANTA',  name: 'معهد طنطا' },
+  { code: 'GANOB',  name: 'مركز تدريب الجنوبية' },
+  { code: 'WOSTA',  name: 'مركز تدريب المنطقة الوسطى' },
+  { code: 'ALEX',   name: 'مركز تدريب الإسكندرية' },
+  { code: 'WARDAN', name: 'معهد وردان' },
+  { code: 'FARAZ',  name: 'مركز تدريب الفرز' },
+  { code: 'SHARQ',  name: 'مركز تدريب شرق الدلتا' }
+];
+var TYPES = ['أعمال المزلقان', 'الحركة والبلوك', 'هندسة السكة', 'إدارية'];
+var state = { centers: {}, demo: false, tab: 'overview', centerCode: null, survey: null };
+
+/* ============ أدوات ============ */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function n(x) { var v = Number(x || 0); return v.toLocaleString('en-US'); }
+function pct(a, b) { if (!b) return '—'; return (Math.round((a / b) * 1000) / 10) + '%'; }
+function pctNum(a, b) { if (!b) return 0; return Math.round((a / b) * 1000) / 10; }
+function sum(arr, f) { var t = 0; for (var i = 0; i < arr.length; i++) t += Number(f(arr[i]) || 0); return t; }
+function centerMeta(code) {
+  for (var i = 0; i < CENTERS.length; i++) if (CENTERS[i].code === code) return CENTERS[i];
+  return { code: code, name: code };
+}
+function toast(msg, ms) {
+  var t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function () { t.classList.add('hidden'); }, ms || 3200);
+}
+function fmtDate(d) {
+  if (!d) return '—';
+  var p = String(d).slice(0, 10).split('-');
+  if (p.length !== 3) return esc(d);
+  return p[2] + '/' + p[1] + '/' + p[0];
+}
+function maskId(v) {
+  if (!v) return '—';
+  var s = String(v);
+  return '<span dir="ltr" style="unicode-bidi:isolate;letter-spacing:.5px">•••••••••' + s.slice(-5) + '</span>';
+}
+
+/* ============ حساب المؤشرات ============ */
+function stats(c) {
+  var courses = (c && c.courses) || [];
+  var staff = (c && c.staff) || [];
+  var planned = (c && c.plan && Number(c.plan.planned_courses)) || courses.length || 0;
+  var done = 0, live = 0;
+  for (var i = 0; i < courses.length; i++) {
+    var st = courses[i].status || 'منفذة';
+    if (st === 'مخططة') continue;
+    if (st === 'جارية') live++; else done++;
+  }
+  var present = sum(courses, function (x) { return x.present; });
+  var absent = sum(courses, function (x) { return x.absent; });
+  var passed = sum(courses, function (x) { return x.passed; });
+  var failed = sum(courses, function (x) { return x.failed; });
+  var trainees = sum(courses, function (x) { return x.trainees; });
+  var days = sum(courses, function (x) { return x.days; });
+  var sp = sum(staff, function (x) { return x.present_days; });
+  var sa = sum(staff, function (x) { return x.absent_days; });
+  var late = sum(staff, function (x) { return x.late_days; });
+  var early = sum(staff, function (x) { return x.early_leave_days; });
+  return {
+    planned: planned, done: done, live: live, courses: courses.length,
+    trainees: trainees, days: days, present: present, absent: absent,
+    passed: passed, failed: failed,
+    completion: pctNum(done, planned), attendance: pctNum(present, present + absent),
+    passRate: pctNum(passed, passed + failed),
+    staffCount: staff.length, staffPresent: sp, staffAbsent: sa,
+    staffAttendance: pctNum(sp, sp + sa), late: late, early: early,
+    staffHours: sum(staff, function (x) { return x.total_hours; }),
+    updated: (c && c.generated_at) || ''
+  };
+}
+function allStats() {
+  var out = [];
+  for (var i = 0; i < CENTERS.length; i++) {
+    var c = state.centers[CENTERS[i].code];
+    out.push({ meta: CENTERS[i], data: c || null, s: c ? stats(c) : null });
+  }
+  return out;
+}
+function grand() {
+  var rows = allStats().filter(function (r) { return r.data; });
+  var g = { planned: 0, done: 0, live: 0, courses: 0, trainees: 0, days: 0, present: 0, absent: 0, passed: 0, failed: 0, staffCount: 0, staffPresent: 0, staffAbsent: 0, late: 0, early: 0, staffHours: 0 };
+  rows.forEach(function (r) {
+    for (var k in g) if (typeof g[k] === 'number' && r.s[k] != null) g[k] += r.s[k];
+  });
+  g.completion = pctNum(g.done, g.planned);
+  g.attendance = pctNum(g.present, g.present + g.absent);
+  g.passRate = pctNum(g.passed, g.passed + g.failed);
+  g.staffAttendance = pctNum(g.staffPresent, g.staffPresent + g.staffAbsent);
+  g.centersLinked = rows.length;
+  return g;
+}
+
+/* ============ الحفظ والتحميل ============ */
+function save() {
+  try {
+    localStorage.setItem(LS, JSON.stringify({ centers: state.centers, demo: state.demo }));
+  } catch (e) { /* التخزين ممتلئ أو ممنوع */ }
+}
+function load() {
+  var raw = null;
+  try { raw = localStorage.getItem(LS); } catch (e) { raw = null; }
+  if (raw) {
+    try {
+      var o = JSON.parse(raw);
+      if (o && o.centers) { state.centers = o.centers; state.demo = !!o.demo; return true; }
+    } catch (e) { }
+  }
+  return false;
+}
+function loadDemo() {
+  var arr = buildSamples();
+  state.centers = {};
+  arr.forEach(function (c) { state.centers[c.center_code] = c; });
+  state.demo = true;
+  save();
+}
+
+/* ============ الرسم ============ */
+function barClass(v) { return v >= 75 ? '' : (v >= 40 ? 'warn' : 'bad'); }
+
+function renderBanner() {
+  var el = document.getElementById('bannerSlot');
+  var rows = allStats();
+  var missing = rows.filter(function (r) { return !r.data; });
+  var html = '';
+  if (state.demo) {
+    html += '<div class="banner no-print"><span><b>بيانات تجريبية:</b> الأرقام والأسماء هنا للتجربة فقط، وتُستبدل تلقائيًا عند إضافة ملفات المراكز الحقيقية.</span>' +
+      '<button class="btn sm" onclick="clearDemo()">حذف البيانات التجريبية</button></div>';
+  } else if (missing.length) {
+    html += '<div class="banner no-print"><span><b>' + missing.length + ' مركز بدون ملف:</b> ' +
+      missing.map(function (m) { return esc(m.meta.name); }).join('، ') + '</span></div>';
+  }
+  el.innerHTML = html;
+}
+
+function renderOverview() {
+  var g = grand();
+  var rows = allStats();
+  var h = '';
+  h += '<div class="print-title">لوحة متابعة مراكز التدريب — ملخص عام' + (state.demo ? ' (بيانات تجريبية)' : '') + '</div>';
+  h += '<div class="kpis">' +
+    kpi(pct(g.done, g.planned) , 'نسبة الإنجاز العام', 'من ' + n(g.planned) + ' دورة مخططة') +
+    kpi(n(g.done), 'دورات منفذة', g.live ? (n(g.live) + ' جارية') : 'داخل الخطة') +
+    kpi(n(g.trainees), 'إجمالي المتدربين', 'في كل الدورات') +
+    kpi(pct(g.present, g.present + g.absent), 'حضور المتدربين', n(g.present) + ' حضور / ' + n(g.absent) + ' غياب') +
+    kpi(pct(g.staffPresent, g.staffPresent + g.staffAbsent), 'حضور الموظفين', n(g.staffCount) + ' موظف') +
+    kpi(n(g.centersLinked) + ' / 7', 'مراكز مربوطة', 'بملفات ملخصة') +
+    '</div>';
+
+  h += '<div class="centers">';
+  rows.forEach(function (r) {
+    var m = r.meta, s = r.s;
+    if (!s) {
+      h += '<div class="ccard" onclick="openCenter(\'' + m.code + '\')">' +
+        '<h3><span>' + esc(m.name) + '</span><span class="badge miss">لا يوجد ملف</span></h3>' +
+        '<div class="muted" style="margin-top:8px">لم يصل ملف هذا المركز بعد. أضف ملف التصدير من البرنامج لعرض أرقامه.</div></div>';
+      return;
+    }
+    var comp = s.completion;
+    h += '<div class="ccard" onclick="openCenter(\'' + m.code + '\')">' +
+      '<h3><span>' + esc(m.name) + '</span><span class="code">' + esc(m.code) + '</span></h3>' +
+      '<div class="bar ' + barClass(comp) + '"><i style="width:' + Math.min(100, comp) + '%"></i></div>' +
+      '<div class="rowline"><span>إنجاز الخطة: <b>' + pct(s.done, s.planned) + '</b></span><span>' + n(s.done) + ' من ' + n(s.planned) + ' دورة</span></div>' +
+      '<div class="mini">' +
+      '<div><b>' + n(s.trainees) + '</b><span>متدرب</span></div>' +
+      '<div><b>' + pct(s.present, s.present + s.absent) + '</b><span>حضور المتدربين</span></div>' +
+      '<div><b>' + pct(s.staffPresent, s.staffPresent + s.staffAbsent) + '</b><span>حضور الموظفين</span></div>' +
+      '</div>' +
+      '<div class="rowline" style="margin-top:8px"><span>' + n(s.courses) + ' دورة · ' + n(s.days) + ' يوم تدريب</span><span>' + (state.demo ? 'بيانات تجريبية' : 'آخر تحديث ' + fmtDate(s.updated)) + '</span></div>' +
+      '</div>';
+  });
+  h += '</div>';
+
+  h += '<div class="card no-print" style="margin-top:14px">' +
+    '<h2>إضافة ملفات المراكز</h2>' +
+    '<div class="drop" id="dropZone">اسحب ملفات الملخص هنا (‎.json‎) أو <label for="fileInput" class="linkbtn" style="cursor:pointer">اختر الملفات</label>' +
+    '<div class="muted" style="margin-top:6px">ملف لكل مركز — يُنتج من زر «تصدير ملخص» داخل برنامج التدريب. لا يحتوي أي رقم قومي كامل.</div></div>' +
+    '</div>';
+
+  document.getElementById('view').innerHTML = h;
+  wireDrop();
+}
+function kpi(v, label, sub) {
+  return '<div class="kpi"><b>' + v + '</b><span>' + esc(label) + (sub ? ' · ' + esc(sub) : '') + '</span></div>';
+}
+
+function renderCenter(code) {
+  var c = state.centers[code];
+  var m = centerMeta(code);
+  if (!c) {
+    document.getElementById('view').innerHTML = '<div class="card"><h2>' + esc(m.name) + '</h2><p class="muted">لا يوجد ملف لهذا المركز بعد.</p>' +
+      '<button class="btn no-print" onclick="goTab(\'overview\')">رجوع</button></div>';
+    return;
+  }
+  var s = stats(c);
+  var h = '';
+  h += '<div class="no-print" style="margin-bottom:10px"><button class="btn sm" onclick="goTab(\'overview\')">‹ كل المراكز</button> ' +
+    '<button class="btn sm primary" onclick="window.print()">طباعة تقرير المركز</button> ' +
+    '<button class="btn sm" onclick="printAllSurveys(\'' + code + '\')">طباعة كل نماذج الحصر</button></div>';
+  h += '<div class="print-title">تقرير مركز: ' + esc(m.name) + (state.demo ? ' (بيانات تجريبية)' : '') + '</div>';
+  h += '<div class="card"><h2>' + esc(c.center_name || m.name) + ' <span class="sub">' + esc(code) +
+    (state.demo ? ' · بيانات تجريبية' : ' · آخر تحديث ' + fmtDate(c.generated_at)) + '</span></h2>' +
+    '<div class="kpis">' +
+    kpi(pct(s.done, s.planned), 'إنجاز الخطة', n(s.done) + ' من ' + n(s.planned)) +
+    kpi(n(s.trainees), 'المتدربون', n(s.courses) + ' دورة') +
+    kpi(pct(s.present, s.present + s.absent), 'حضور المتدربين', n(s.present) + ' / ' + n(s.present + s.absent)) +
+    kpi(pct(s.passed, s.passed + s.failed), 'نسبة النجاح', n(s.passed) + ' ناجح') +
+    kpi(n(s.days), 'أيام التدريب', 'لكل الدورات') +
+    kpi(pct(s.staffPresent, s.staffPresent + s.staffAbsent), 'حضور الموظفين', n(s.staffCount) + ' موظف') +
+    '</div></div>';
+
+  h += '<div class="card"><h2>الدورات <span class="sub">' + n(s.courses) + ' دورة — اضغط «نموذج الحصر» لعرض النموذج وطباعته</span></h2>' +
+    '<div class="tbl-wrap"><table><thead><tr>' +
+    '<th>كود SAP</th><th>اسم الدورة</th><th>النوع</th><th>من</th><th>إلى</th><th class="num">أيام</th><th class="num">متدربون</th><th class="num">حضور</th><th class="num">نجاح</th><th>إسلام البيانات</th><th>الحالة</th><th class="no-print"></th>' +
+    '</tr></thead><tbody>';
+  (c.courses || []).forEach(function (x, i) {
+    var att = pct(x.present, (Number(x.present) || 0) + (Number(x.absent) || 0));
+    var st = x.status || 'منفذة';
+    h += '<tr>' +
+      '<td class="num">' + esc(x.sap_code || '—') + '</td>' +
+      '<td>' + esc(x.name) + '<div class="muted" style="font-size:11px">' + esc(x.venue || '—') + ' · المحاضر: ' + esc(x.lecturer || '—') + '</div></td>' +
+      '<td>' + esc(x.type || '—') + '</td>' +
+      '<td class="num">' + fmtDate(x.from) + '</td>' +
+      '<td class="num">' + fmtDate(x.to) + '</td>' +
+      '<td class="num">' + n(x.days) + '</td>' +
+      '<td class="num">' + n(x.trainees) + '</td>' +
+      '<td class="num">' + att + '</td>' +
+      '<td class="num">' + pct(x.passed, (Number(x.passed) || 0) + (Number(x.failed) || 0)) + '</td>' +
+      '<td class="num">' + fmtDate(x.submitted_on) + '</td>' +
+      '<td>' + (st === 'جارية' ? '<span class="badge live">جارية</span>' : (st === 'مخططة' ? '<span class="badge miss">مخططة</span>' : '<span class="badge">منفذة</span>')) + '</td>' +
+      '<td class="no-print nowrap"><button class="linkbtn nowrap" onclick="openSurvey(\'' + code + '\',' + i + ')">نموذج الحصر</button></td>' +
+      '</tr>';
+  });
+  h += '</tbody></table></div></div>';
+
+  h += '<div class="card"><h2>حضور وانصراف موظفي المركز <span class="sub">' + n(s.staffCount) + ' موظف — ' + n(s.staffHours) + ' ساعة عمل</span></h2>';
+  if (!(c.staff || []).length) {
+    h += '<p class="muted">لا توجد بيانات حضور موظفين في ملف هذا المركز.</p>';
+  } else {
+    h += '<div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>كود الساب</th><th>الوظيفة</th><th>القطاع</th><th class="num">أيام حضور</th><th class="num">غياب</th><th class="num">تأخير</th><th class="num">انصراف مبكر</th><th class="num">متوسط الحضور</th><th class="num">متوسط الانصراف</th><th class="num">ساعات</th></tr></thead><tbody>';
+    (c.staff || []).forEach(function (p) {
+      h += '<tr><td>' + esc(p.name) + '</td><td class="num">' + esc(p.sap || '—') + '</td><td>' + esc(p.job || '—') + '</td><td>' + esc(p.sector || '—') + '</td>' +
+        '<td class="num">' + n(p.present_days) + '</td><td class="num">' + n(p.absent_days) + '</td><td class="num">' + n(p.late_days) + '</td><td class="num">' + n(p.early_leave_days) + '</td>' +
+        '<td class="num">' + esc(p.avg_in || '—') + '</td><td class="num">' + esc(p.avg_out || '—') + '</td><td class="num">' + n(p.total_hours) + '</td></tr>';
+    });
+    h += '</tbody><tfoot><tr><td colspan="4">الإجمالي</td><td class="num">' + n(s.staffPresent) + '</td><td class="num">' + n(s.staffAbsent) + '</td><td class="num">' + n(s.late) + '</td><td class="num">' + n(s.early) + '</td><td colspan="2">' + pct(s.staffPresent, s.staffPresent + s.staffAbsent) + ' حضور</td><td class="num">' + n(s.staffHours) + '</td></tr></tfoot></table></div>';
+  }
+  h += '</div>';
+  document.getElementById('view').innerHTML = h;
+}
+
+function openSurvey(code, idx) {
+  state.centerCode = code; state.survey = idx; state.tab = 'survey';
+  render();
+}
+function sheetHtml(c, x) {
+  var m = centerMeta(c.center_code);
+  var roster = x.roster || [];
+  var h = '';
+  h += '<div class="sheet">' +
+    '<div class="sh-head"><div class="org">الهيئة القومية لسكك حديد مصر</div>' +
+    '<div class="dept">الإدارة العامة للتدريب — ' + esc(c.center_name || m.name) + '</div>' +
+    '<h3>نموذج حصر دورة تدريبية</h3></div>' +
+    '<table><tbody>' +
+    '<tr><td class="lbl">اسم الدورة</td><td colspan="3">' + esc(x.name) + '</td></tr>' +
+    '<tr><td class="lbl">نوع الدورة</td><td>' + esc(x.type || '—') + '</td><td class="lbl">كود الساب</td><td class="num">' + esc(x.sap_code || '—') + '</td></tr>' +
+    '<tr><td class="lbl">من تاريخ</td><td class="num">' + fmtDate(x.from) + '</td><td class="lbl">إلى تاريخ</td><td class="num">' + fmtDate(x.to) + '</td></tr>' +
+    '<tr><td class="lbl">عدد أيام التدريب</td><td class="num">' + n(x.days) + '</td><td class="lbl">عدد المتدربين</td><td class="num">' + n(x.trainees) + '</td></tr>' +
+    '<tr><td class="lbl">مكان الانعقاد</td><td>' + esc(x.venue || '—') + '</td><td class="lbl">اسم المحاضر</td><td>' + esc(x.lecturer || '—') + '</td></tr>' +
+    '<tr><td class="lbl">تاريخ إسلام البيانات</td><td class="num">' + fmtDate(x.submitted_on) + '</td><td class="lbl">حالة الدورة</td><td>' + esc(x.status || 'منفذة') + '</td></tr>' +
+    '<tr><td class="lbl">الحضور والغياب</td><td>حضور <b>' + n(x.present) + '</b> · غياب <b>' + n(x.absent) + '</b></td><td class="lbl">النتيجة</td><td>ناجح <b>' + n(x.passed) + '</b> · راسب <b>' + n(x.failed) + '</b></td></tr>' +
+    (x.avg_score != null ? '<tr><td class="lbl">متوسط الدرجات</td><td class="num">' + n(x.avg_score) + '</td><td class="lbl">نسبة الحضور</td><td class="num">' + pct(x.present, (Number(x.present) || 0) + (Number(x.absent) || 0)) + '</td></tr>' : '') +
+    '</tbody></table>';
+  h += '<h3 style="font-size:14px;margin:14px 0 6px">كشف المتدربين</h3>';
+  if (!roster.length) {
+    h += '<p class="muted">لا توجد قائمة أسماء في ملف هذا المركز (الملف يحتوي الأرقام المجمعة فقط).</p>';
+  } else {
+    h += '<table><thead><tr><th style="width:34px">م</th><th>كود الساب</th><th>الاسم</th><th>الوظيفة</th><th>القطاع</th><th>الرقم القومي</th></tr></thead><tbody>';
+    roster.forEach(function (p, i) {
+      h += '<tr><td class="num">' + (i + 1) + '</td><td class="num">' + esc(p.sap || '—') + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.job || '—') + '</td><td>' + esc(p.sector || '—') + '</td><td class="num">' + maskId(p.id_last5) + '</td></tr>';
+    });
+    h += '</tbody></table>' +
+      '<div class="muted" style="margin-top:6px">الرقم القومي مقنّع: آخر ٥ أرقام فقط. الرقم الكامل لا يخرج من المركز.</div>';
+  }
+  h += '<div class="sign"><div>مسئول التدريب بالمركز</div><div>مدير المركز</div><div>المحاضر</div></div>';
+  h += '<div class="muted" style="margin-top:14px;text-align:center">' + (state.demo ? 'بيانات تجريبية للعرض' : 'مصدر البيانات: برنامج TadribAttendance — ' + esc(c.center_name || m.name)) + '</div>';
+  h += '</div>';
+  return h;
+}
+function renderSurvey() {
+  var c = state.centers[state.centerCode];
+  var x = c && (c.courses || [])[state.survey];
+  if (!x) { goTab('overview'); return; }
+  var h = '<div class="no-print" style="margin-bottom:10px">' +
+    '<button class="btn sm" onclick="openCenter(\'' + state.centerCode + '\')">‹ رجوع للمركز</button> ' +
+    '<button class="btn sm primary" onclick="window.print()">طباعة النموذج</button></div>' + sheetHtml(c, x);
+  document.getElementById('view').innerHTML = h;
+}
+function printAllSurveys(code) {
+  var c = state.centers[code];
+  if (!c) return;
+  var h = '<div class="no-print" style="margin-bottom:10px">' +
+    '<button class="btn sm" onclick="openCenter(\'' + code + '\')">‹ رجوع للمركز</button> ' +
+    '<button class="btn sm primary" onclick="window.print()">طباعة الكل</button>' +
+    '<span class="muted" style="margin-inline-start:8px">' + (c.courses || []).length + ' نموذج — كل نموذج في صفحة</span></div>';
+  (c.courses || []).forEach(function (x, i) {
+    h += '<div style="' + (i < c.courses.length - 1 ? 'page-break-after:always;margin-bottom:18px' : '') + '">' + sheetHtml(c, x) + '</div>';
+  });
+  state.tab = 'surveys'; state.centerCode = code;
+  document.getElementById('view').innerHTML = h;
+  window.scrollTo(0, 0);
+}
+
+function renderTotals() {
+  var rows = allStats();
+  var g = grand();
+  var h = '<div class="print-title">إجماليات مراكز التدريب' + (state.demo ? ' (بيانات تجريبية)' : '') + '</div>';
+  h += '<div class="card"><h2>مقارنة المراكز</h2><div class="tbl-wrap"><table><thead><tr>' +
+    '<th class="nowrap">المركز</th><th class="num">مخطط</th><th class="num">منفذ</th><th class="num">إنجاز الخطة</th><th class="num">دورات</th><th class="num">متدربون</th><th class="num">أيام تدريب</th><th class="num">حضور المتدربين</th><th class="num">نجاح</th><th class="num">موظفون</th><th class="num">حضور الموظفين</th>' +
+    '</tr></thead><tbody>';
+  rows.forEach(function (r) {
+    if (!r.s) {
+      h += '<tr><td>' + esc(r.meta.name) + '</td><td colspan="10" class="muted">لا يوجد ملف</td></tr>';
+      return;
+    }
+    var s = r.s;
+    h += '<tr><td class="nowrap"><button class="linkbtn" onclick="openCenter(\'' + r.meta.code + '\')">' + esc(r.meta.name) + '</button></td>' +
+      '<td class="num">' + n(s.planned) + '</td><td class="num">' + n(s.done) + '</td><td class="num">' + pct(s.done, s.planned) + '</td>' +
+      '<td class="num">' + n(s.courses) + '</td><td class="num">' + n(s.trainees) + '</td><td class="num">' + n(s.days) + '</td>' +
+      '<td class="num">' + pct(s.present, s.present + s.absent) + '</td><td class="num">' + pct(s.passed, s.passed + s.failed) + '</td>' +
+      '<td class="num">' + n(s.staffCount) + '</td><td class="num">' + pct(s.staffPresent, s.staffPresent + s.staffAbsent) + '</td></tr>';
+  });
+  h += '</tbody><tfoot><tr><td>الإجمالي</td><td class="num">' + n(g.planned) + '</td><td class="num">' + n(g.done) + '</td><td class="num">' + pct(g.done, g.planned) + '</td>' +
+    '<td class="num">' + n(g.courses) + '</td><td class="num">' + n(g.trainees) + '</td><td class="num">' + n(g.days) + '</td>' +
+    '<td class="num">' + pct(g.present, g.present + g.absent) + '</td><td class="num">' + pct(g.passed, g.passed + g.failed) + '</td>' +
+    '<td class="num">' + n(g.staffCount) + '</td><td class="num">' + pct(g.staffPresent, g.staffPresent + g.staffAbsent) + '</td></tr></tfoot></table></div></div>';
+
+  h += '<div class="card"><h2>التوزيع حسب نوع الدورة</h2><div class="tbl-wrap"><table><thead><tr><th>نوع الدورة</th><th class="num">عدد الدورات</th><th class="num">المتدربون</th><th class="num">أيام التدريب</th><th class="num">حضور</th><th class="num">نجاح</th></tr></thead><tbody>';
+  var byType = {};
+  rows.forEach(function (r) {
+    if (!r.data) return;
+    (r.data.courses || []).forEach(function (x) {
+      var t = x.type || 'غير محدد';
+      if (!byType[t]) byType[t] = { n: 0, tr: 0, d: 0, p: 0, a: 0, pa: 0, f: 0 };
+      var b = byType[t];
+      b.n++; b.tr += Number(x.trainees) || 0; b.d += Number(x.days) || 0;
+      b.p += Number(x.present) || 0; b.a += Number(x.absent) || 0;
+      b.pa += Number(x.passed) || 0; b.f += Number(x.failed) || 0;
+    });
+  });
+  var keys = Object.keys(byType).sort(function (a, b) { return byType[b].n - byType[a].n; });
+  keys.forEach(function (t) {
+    var b = byType[t];
+    h += '<tr><td>' + esc(t) + '</td><td class="num">' + n(b.n) + '</td><td class="num">' + n(b.tr) + '</td><td class="num">' + n(b.d) + '</td><td class="num">' + pct(b.p, b.p + b.a) + '</td><td class="num">' + pct(b.pa, b.pa + b.f) + '</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+  document.getElementById('view').innerHTML = h;
+}
+
+function renderHowto() {
+  var h = '';
+  h += '<div class="card"><h2>لرئيس الهيئة / للعرض</h2><ol class="steps">' +
+    '<li>افتح اللينك واكتب كلمة السر.</li>' +
+    '<li>من «نظرة عامة» اضغط «إضافة ملفات المراكز» واختر ملفات المراكز السبعة (أو اسحبها على المربع). تظهر الأرقام فورًا.</li>' +
+    '<li>اضغط على أي مركز لتشوف دوراته وحضور موظفيه، واضغط «نموذج الحصر» على أي دورة لعرض النموذج كامل وطباعته.</li>' +
+    '<li>«الإجماليات» فيها مقارنة المراكز السبعة والإجمالي العام. زر «طباعة» يطبع الصفحة اللي قدامك.</li>' +
+    '<li>الملفات تتحفظ في المتصفح، فمش محتاج تحمّلها كل مرة — تُستبدل لما تضيف ملف أحدث لنفس المركز.</li>' +
+    '</ol></div>';
+
+  h += '<div class="card"><h2>اللي يتعمل في كل مركز</h2><ol class="steps">' +
+    '<li>افتح برنامج التدريب على جهاز المركز.</li>' +
+    '<li>اضغط زر <b>«تصدير ملخص»</b>. البرنامج يحفظ ملف اسمه <code>tadrib-TANTA-2026-12-23.json</code> في فولدر «ملفات التصدير» (كود المركز والتاريخ في اسم الملف).</li>' +
+    '<li>ابعت الملف على واتساب لإدارة التدريب، أو ارفعه على اللينك لو المركز عنده إنترنت.</li>' +
+    '<li>مفيش أي بيانات شخصية في الملف غير الأسماء وكود الساب، والرقم القومي آخر ٥ أرقام فقط (أو مش موجود خالص لو البرنامج اتصدّر بإعداد «بدون رقم قومي»).</li>' +
+    '</ol>' +
+    '<div class="banner ok" style="margin:10px 0 0"><span>الملف صغير (أقل من ١٠٠ كيلوبايت للمركز)، وممكن يتبعت على واتساب عادي.</span></div></div>';
+
+  h += '<div class="card"><h2>الأمان والخصوصية</h2><ul class="small" style="margin:0;padding-inline-start:18px">' +
+    '<li>اللينك بيحمّل الملفات جوه المتصفح بس؛ مفيش أي بيانات بتترفع على سيرفر.</li>' +
+    '<li>الرقم القومي الكامل لا يخرج من المركز: البرنامج يصدّر آخر ٥ أرقام فقط، واللوحة تعرضها مقنّعة (•••••••••12345).</li>' +
+    '<li>كلمة السر تحمي الصفحة من الفضولي، مش حماية قوية — البيانات الحقيقية على جهازك انت.</li>' +
+    '<li>لو جهاز تاني فتح اللينك، لازم تضيف الملفات عليه تاني.</li>' +
+    '</ul></div>';
+
+  h += '<div class="card"><h2>صيغة ملف التصدير <span class="sub">اللي برنامج المركز لازم ينتجه</span></h2>' +
+    '<div class="spec"><table><thead><tr><th>الحقل</th><th>إلزامي</th><th>المعنى</th></tr></thead><tbody>' +
+    row('format', 'نعم', 'ثابت: <code>tadrib-summary</code>') +
+    row('version', 'نعم', 'رقم الإصدار: <code>1</code>') +
+    row('center_code', 'نعم', 'كود المركز من القائمة: TANTA, GANOB, WOSTA, ALEX, WARDAN, FARAZ, SHARQ') +
+    row('center_name', 'نعم', 'اسم المركز بالعربي') +
+    row('generated_at', 'نعم', 'وقت التصدير ISO 8601، مثال <code>2026-12-23T17:30:00+02:00</code>') +
+    row('plan.planned_courses', 'نعم', 'عدد الدورات المخططة للمركز في السنة — عليه تُحسب نسبة الإنجاز') +
+    row('plan.year', 'لا', 'سنة الخطة') +
+    row('courses[]', 'نعم', 'مصفوفة الدورات، الحقول تحت') +
+    row('staff[]', 'لا', 'حضور وانصراف موظفي المركز') +
+    '</tbody></table></div>' +
+    '<h3 style="font-size:14px;margin:14px 0 6px">حقول الدورة</h3>' +
+    '<div class="spec"><table><thead><tr><th>الحقل</th><th>إلزامي</th><th>المعنى</th></tr></thead><tbody>' +
+    row('sap_code', 'نعم', 'كود الساب الخاص بالدورة') +
+    row('name', 'نعم', 'اسم الدورة') +
+    row('type', 'نعم', 'نوع الدورة: أعمال المزلقان / الحركة والبلوك / هندسة السكة / إدارية') +
+    row('from / to', 'نعم', 'تاريخ البداية والنهاية <code>YYYY-MM-DD</code>') +
+    row('days', 'نعم', 'عدد أيام التدريب') +
+    row('venue', 'نعم', 'مكان الانعقاد') +
+    row('lecturer', 'نعم', 'اسم المحاضر') +
+    row('trainees', 'نعم', 'عدد المتدربين') +
+    row('present / absent', 'نعم', 'سجلات الحضور والغياب (متدرب × يوم)') +
+    row('passed / failed', 'نعم', 'ناجح / راسب') +
+    row('submitted_on', 'نعم', 'تاريخ إسلام البيانات <code>YYYY-MM-DD</code>') +
+    row('avg_score', 'لا', 'متوسط الدرجات') +
+    row('status', 'لا', 'منفذة / جارية / مخططة (الافتراضي منفذة)') +
+    row('roster[]', 'لا', 'كشف المتدربين: sap, name, job, sector, id_last5') +
+    row('id_last5', 'لا', 'آخر ٥ أرقام من الرقم القومي فقط — ممنوع الرقم الكامل') +
+    '</tbody></table></div>' +
+    '<h3 style="font-size:14px;margin:14px 0 6px">حقول الموظف (staff)</h3>' +
+    '<div class="spec"><table><thead><tr><th>الحقل</th><th>المعنى</th></tr></thead><tbody>' +
+    row2('sap, name, job, sector', 'كود الساب والاسم والوظيفة والقطاع') +
+    row2('present_days / absent_days', 'أيام الحضور والغياب') +
+    row2('late_days / early_leave_days', 'مرات التأخير والانصراف المبكر') +
+    row2('avg_in / avg_out', 'متوسط وقت الحضور والانصراف <code>HH:MM</code>') +
+    row2('total_hours', 'إجمالي ساعات العمل') +
+    '</tbody></table></div>' +
+    '<h3 style="font-size:14px;margin:14px 0 6px">مثال كامل</h3>' +
+    '<pre>' + esc(EXAMPLE_JSON) + '</pre>' +
+    '<button class="btn no-print" onclick="downloadSample()">تنزيل نموذج ملف تجريبي (معهد طنطا)</button>' +
+    '</div>';
+  document.getElementById('view').innerHTML = h;
+}
+function row(a, b, c) { return '<tr><td><code>' + a + '</code></td><td>' + b + '</td><td>' + c + '</td></tr>'; }
+function row2(a, b) { return '<tr><td><code>' + a + '</code></td><td>' + b + '</td></tr>'; }
+
+var EXAMPLE_JSON = '{\n  "format": "tadrib-summary",\n  "version": 1,\n  "center_code": "TANTA",\n  "center_name": "معهد طنطا",\n  "generated_at": "2026-12-23T17:30:00+02:00",\n  "program": "TadribAttendance 2.2",\n  "plan": { "year": 2026, "planned_courses": 24, "planned_trainees": 640 },\n  "courses": [\n    {\n      "sap_code": "4000",\n      "name": "أعمال المزلقان — دفعة 2",\n      "type": "أعمال المزلقان",\n      "from": "2026-01-02",\n      "to": "2026-01-08",\n      "days": 6,\n      "venue": "قاعة التدريب الرئيسية — معهد طنطا",\n      "lecturer": "أحمد الجندي",\n      "trainees": 19,\n      "present": 110,\n      "absent": 4,\n      "passed": 16,\n      "failed": 3,\n      "avg_score": 67.1,\n      "submitted_on": "2026-01-09",\n      "status": "منفذة",\n      "roster": [\n        { "sap": "900001", "name": "أحمد سلامة", "job": "أخصائي شئون إدارية", "sector": "الشئون الإدارية", "id_last5": "00001" }\n      ]\n    }\n  ],\n  "staff": [\n    { "sap": "900001", "name": "أحمد سلامة", "job": "أخصائي شئون إدارية", "sector": "الشئون الإدارية",\n      "present_days": 235, "absent_days": 12, "late_days": 17, "early_leave_days": 4,\n      "avg_in": "07:42", "avg_out": "14:40", "total_hours": 1614.8 }\n  ]\n}';
+
+/* ============ استيراد الملفات ============ */
+function validateCenter(o) {
+  if (!o || typeof o !== 'object') return 'الملف فارغ';
+  if (o.format !== 'tadrib-summary') return 'الملف ليس ملخص تدريب (format)';
+  if (Number(o.version || 1) > 1) return 'إصدار أحدث من اللوحة — حدّث اللوحة';
+  if (!o.center_code) return 'كود المركز غير موجود';
+  if (!Array.isArray(o.courses)) return 'لا توجد دورات في الملف';
+  var txt = JSON.stringify(o);
+  if (/[0-9]{14}/.test(txt)) return 'يحتوي أرقامًا قومية كاملة — أعد تصديره بدون الرقم القومي';
+  if (/"(national_?id|id_?number|ssn|full_?id)"/i.test(txt)) return 'يحتوي حقل رقم قومي — احذفه من التصدير';
+  return null;
+}
+function handleFiles(fileList) {
+  var files = Array.prototype.slice.call(fileList || []);
+  if (!files.length) return;
+  var ok = 0, errs = [], pending = files.length;
+  function done() {
+    save(); render();
+    if (ok) toast('تم تحميل ' + ok + ' ملف' + (errs.length ? ' — ورفض ' + errs.length : ''));
+    if (errs.length) alert('ملفات لم تُضف:\n' + errs.join('\n'));
+  }
+  files.forEach(function (f) {
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var o = JSON.parse(r.result);
+        var err = validateCenter(o);
+        if (err) { errs.push(f.name + ': ' + err); }
+        else {
+          if (state.demo) { state.demo = false; state.centers = {}; }
+          state.centers[o.center_code] = o; ok++;
+        }
+      } catch (e) { errs.push(f.name + ': ملف غير صالح'); }
+      pending--; if (!pending) done();
+    };
+    r.onerror = function () { errs.push(f.name + ': تعذر قراءة الملف'); pending--; if (!pending) done(); };
+    r.readAsText(f, 'utf-8');
+  });
+}
+function wireDrop() {
+  var dz = document.getElementById('dropZone');
+  if (!dz) return;
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('over'); });
+  });
+  dz.addEventListener('drop', function (e) {
+    if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+  });
+  dz.addEventListener('click', function (e) {
+    if (e.target.tagName !== 'LABEL') document.getElementById('fileInput').click();
+  });
+}
+function downloadSample() {
+  var c = buildSamples()[0];
+  c.demo = true;
+  var blob = new Blob([JSON.stringify(c, null, 1)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tadrib-TANTA-2026-12-23.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+
+/* ============ التنقل ============ */
+function goTab(tab) {
+  state.tab = tab; state.centerCode = null; state.survey = null;
+  var btns = document.querySelectorAll('#tabs button');
+  for (var i = 0; i < btns.length; i++) btns[i].className = (btns[i].getAttribute('data-tab') === tab) ? 'on' : '';
+  render();
+  window.scrollTo(0, 0);
+}
+function openCenter(code) { state.tab = 'center'; state.centerCode = code; render(); window.scrollTo(0, 0); }
+function render() {
+  renderBanner();
+  if (state.tab === 'center') renderCenter(state.centerCode);
+  else if (state.tab === 'surveys') printAllSurveys(state.centerCode);
+  else if (state.tab === 'survey') renderSurvey();
+  else if (state.tab === 'totals') renderTotals();
+  else if (state.tab === 'howto') renderHowto();
+  else renderOverview();
+}
+function clearDemo() {
+  if (!confirm('حذف كل البيانات المحفوظة في المتصفح (تجريبية أو حقيقية)؟')) return;
+  state.centers = {}; state.demo = false;
+  try { localStorage.removeItem(LS); } catch (e) { }
+  goTab('overview');
+  toast('تم حذف البيانات');
+}
+
+/* ============ كلمة السر ============ */
+function sha256(s) {
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
+    var a = new Uint8Array(b), out = '';
+    for (var i = 0; i < a.length; i++) out += ('0' + a[i].toString(16)).slice(-2);
+    return out;
+  });
+}
+function unlock() {
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  try { sessionStorage.setItem('tadrib.unlocked', '1'); } catch (e) { }
+}
+
+/* ============ بدء التشغيل ============ */
+function init() {
+  if (!load()) loadDemo();
+  var btns = document.querySelectorAll('#tabs button');
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function () { goTab(this.getAttribute('data-tab')); });
+  }
+  document.getElementById('fileInput').addEventListener('change', function () {
+    handleFiles(this.files);
+    this.value = '';
+  });
+  document.getElementById('btnPrint').addEventListener('click', function () { window.print(); });
+  document.getElementById('btnClear').addEventListener('click', clearDemo);
+  document.getElementById('gateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pw = document.getElementById('pw').value;
+    var err = document.getElementById('gateErr');
+    if (!pw) { err.textContent = 'اكتب كلمة السر'; return; }
+    sha256(pw).then(function (h) {
+      if (h === PW_HASH) { err.textContent = ''; unlock(); render(); }
+      else { err.textContent = 'كلمة السر غير صحيحة'; document.getElementById('pw').value = ''; }
+    }).catch(function () { err.textContent = 'المتصفح لا يدعم التحقق — افتح اللينك على https'; });
+  });
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem('tadrib.unlocked') === '1'; } catch (e) { }
+  if (unlocked) { unlock(); render(); }
+  else { document.getElementById('pw').focus(); }
+}
+init();
+</script>
+</body>
+</html>
